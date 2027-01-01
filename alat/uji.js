@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), akar = path.join(__dirname, '.
 const { AWAL, baca, maju, TAMPAK, benar } = require('../mesin.js'), { AKHIR, JEJAK, NASKAH } = require('../naskah.js');
 const salah = [];
 // 1. Kata tidak baku dan tanda pisah panjang
-const TIDAK_BAKU = /\b(nggak|enggak|ngga|gak|ga|cuma|cuman|(?<!terima )kasih|makasih|bikin|gimana|aja|udah|banget|amat|kayak|gini|gitu|bareng|beneran|pake|mikir|yuk|yah|ah|nih|tuh|dong|sih|deh|kok|lho|jualan|ngopi|ending|HP|resign|kepo|viral|deal|tapi|dulu|bakal|capek|kelamaan|kemahalan|medsos|komplain|buru-buru|oke|bilang|kalo|pengen|pingin|ngerti|ngomong|nanya|dikit|entar|kentongan|resiko|analisa|sekedar|merubah|jam (?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|\d))\b|[—–]/gi;
+const TIDAK_BAKU = /\b(nggak|enggak|ngga|gak|ga|cuma|cuman|(?<!terima )kasih|makasih|bikin|gimana|aja|udah|banget|amat|kayak|gini|gitu|bareng|beneran|pake|mikir|yuk|yah|ah|nih|tuh|dong|sih|deh|kok|lho|jualan|ngopi|HP|resign|kepo|viral|deal|tapi|dulu|bakal|capek|kelamaan|kemahalan|medsos|komplain|buru-buru|oke|bilang|kalo|pengen|pingin|ngerti|ngomong|nanya|dikit|entar|kentongan|resiko|analisa|sekedar|merubah|jam (?:satu|dua|tiga|empat|lima|enam|tujuh|delapan|sembilan|sepuluh|sebelas|\d))\b|[—–]/gi;
 for (const f of ['naskah.js', 'game.js', 'index.html', 'README.md']) {
   if (!fs.existsSync(path.join(akar, f))) { salah.push('Berkas hilang: ' + f); continue; }
   fs.readFileSync(path.join(akar, f), 'utf8').replace(/<style[\s\S]*?<\/style>|\/\*[\s\S]*?\*\//g, m => m.replace(/[^\n]/g, ' ')).split('\n').forEach((b, i) => { for (const m of b.matchAll(TIDAK_BAKU)) salah.push(`${f}:${i + 1}: "${m[0]}" di "${b.trim().slice(Math.max(0, m.index - 30), m.index + 40)}"`); });

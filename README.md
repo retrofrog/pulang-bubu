@@ -4,7 +4,7 @@
 
 [![Layar judul: klik untuk bermain](gambar/sampul.jpg)](https://retrofrog.github.io/pulang-bubu/)
 
-Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Cerita ini memiliki delapan akhir: tujuh yang sedih dan satu akhir sejati yang bahagia. Akhir sejati hanya terbuka jika hampir semua keputusan Bubu tepat.
+Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Cerita ini memiliki tujuh ending dan satu True Ending. True Ending hanya terbuka jika hampir semua keputusan Bubu tepat.
 
 Buka tautan di atas, atau buka `index.html` di browser. Game ini tidak perlu dipasang dan dapat dimainkan di komputer maupun ponsel.
 
@@ -13,12 +13,12 @@ Buka tautan di atas, atau buka `index.html` di browser. Game ini tidak perlu dip
 - Tekan layar, spasi, atau Enter untuk melanjutkan cerita.
 - Tekan salah satu pilihan, atau gunakan tombol 1 sampai 3.
 - Perhatikan kepercayaan warga, kas kota, dan jumlah makan malam Bubu bersama Dudu. Ketiganya memengaruhi cerita.
-- Tekan Esc atau Menu untuk membuka riwayat, daftar akhir cerita, dan pengaturan.
-- Akhir cerita yang sudah ditemukan dapat dibaca lagi dari daftar Akhir Cerita.
+- Tekan Esc atau Menu untuk membuka riwayat, daftar ending, dan pengaturan.
+- Ending yang sudah ditemukan dapat dibaca lagi dari Daftar Ending.
 - Di Pengaturan, kamu dapat menyalakan lanjut otomatis dan mengubah kecepatan serta ukuran teks.
 - Tombol Lewati muncul pada bagian yang sudah pernah dibaca.
 - Layar akhir menampilkan keputusan yang membawamu ke sana.
-- Setelah menemukan satu akhir cerita, kamu dapat memulai lagi dari bab mana pun.
+- Setelah menemukan satu ending, kamu dapat memulai lagi dari bab mana pun.
 
 Permainan tersimpan otomatis di browser.
 
@@ -30,7 +30,7 @@ Permainan tersimpan otomatis di browser.
 - `suara.js`: musik dan efek suara yang dibuat langsung di browser.
 - `alat/uji.js`: memeriksa kata tidak baku, gambar, dan semua cabang cerita. Jalankan `node alat/uji.js` setelah mengubah naskah.
 - `alat/baca.js`: mencetak cerita menurut urutan pilihan, misalnya `node alat/baca.js 1322323132221`, supaya naskah mudah dibaca ulang.
-- `alat/peluang.js`: menghitung peluang setiap akhir cerita. Jalankan setelah mengubah syarat atau angka.
+- `alat/peluang.js`: menghitung peluang setiap ending. Jalankan setelah mengubah syarat atau angka.
 - `alat/uji_layar.js`: mengukur semua teks dan memainkan cerita lewat tombol. Jalankan di konsol browser saat game terbuka.
 - `alat/versi.js`: menandai versi supaya ponsel selalu memuat yang terbaru. Jalankan `node alat/versi.js` setiap kali sebelum mengunggah.
 - `alat/server.js`: server lokal. Jalankan `node alat/server.js`, lalu buka http://localhost:5182.
