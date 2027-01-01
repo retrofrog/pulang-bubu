@@ -110,6 +110,19 @@ def cg_payung(p):  # pemakaman: Kiki memayungi Bubu
     P['armL'].rotation_euler = (-.3, 2.5, 0)
     tube(KAYU3, p, [(.72, -2.0, 1.2), (.25, -1.6, 5.0)], .06); u = empty('u', p, (.2, -1.5, 4.45)); u.rotation_euler = (0, -.07, 0)
     lathe(MERAH, u, [(0, 1.35), (.9, 1.2), (1.9, .75), (2.55, .05), (2.5, 0), (1.8, .55), (0, .9)], sy=.6); [lathe(KRIM, u, [(0, .0), (.42, .02), (.3, .16), (0, .2)], loc=(x, -1.2 + abs(x) * .32, .02 + .06 * abs(x)), sy=.3, line=.02) for x in (-1.5, 0, 1.5)]; ball(EMAS, u, (0, 0, 1.45), .12, line=.02)
+def cg_peluk(p):  # Bubu dan Dudu berpelukan
+    s_makan(p); orang(p, 'bubu-rumah', -1.5, -1.5, .1, 2.1, 34, anim='hug', ph=.3, miring=.1); orang(p, 'dudu-rumah', 1.45, -1.7, .1, 2.1, -34, anim='hug', ph=.3, miring=-.1)
+def cg_meja(tirta):  # meja untuk dua belas orang akhirnya penuh
+    def f(p):
+        s_makan(p); k = 1.12
+        for i, (n, x) in enumerate((('keuangan', -5.0), ('dokter', -3.35), ('bubu-rumah', -1.65), ('dudu-rumah', .1), ('kiki', 1.7), ('sekar', 3.25))): orang(p, n, x, -.6, .75 if n != 'kiki' else .85, k * (.86 if n == 'kiki' else 1.08), (i - 2.5) * -5, anim='hug', ph=.3)
+        if tirta: orang(p, 'kakek', 4.95, -.6, .75, k * 1.08, -14, anim='hug', ph=.3)
+        else:
+            box(KAYU2, p, (4.95, -.3, 1.9), (1.3, .2, 2.0), r=.1); o = empty('c', p, (4.95, -.55, 2.5)); o.scale = (1.1,) * 3; lathe('#eac983', o, [(0, .42), (.12, .36), (.5, .1), (.84, -.12), (.86, -.17), (.5, -.03), (0, .1)], sy=.9)
+        box(KAYU, p, (0, -1.9, 1.35), (13.2, 1.6, .2), r=.06); box(KRIM, p, (0, -1.93, 1.46), (12.6, 1.6, .05), r=.02, line=.02); box(KAYU2, p, (0, -1.8, .6), (12.4, .9, 1.3), r=.04)
+        for i in range(25): plate(KRIM, p, [(-.25, 0), (.25, 0), (0, -.26)], .03, (-6.05 + i * .504, -2.74, 1.46), line=.014)
+        for i, c in enumerate((BIRU, MERAH, KUNING, BIRU, MERAH, KUNING, BIRU)): mangkuk(p, -5.0 + i * 1.66, z=1.49, y=-2.1, c=c, k=.72)
+    return f
 def bendera(p, x, y=.8):
     lathe(EMAS, p, [(0, 0), (.3, 0), (.26, .1), (0, .14)], loc=(x, y, 0), sy=1); tube(EMAS, p, [(x, y, 0), (x, y, 4.3)], .05); ball(EMAS, p, (x, y, 4.38), .11, line=.02)
     for i, c in enumerate((HIJAU, KRIM, HIJAU)): box(c, p, (x + .22 + i * .2, y - .05 - i * .02, 3.2 - i * .1), (.24, .1, 1.9), r=.05, line=.02)
@@ -259,7 +272,7 @@ def surat(p): box(KRIM, p, (0, 0, .9), (1.5, .05, 1.7), r=.02, rot=(0, .06, 0));
 
 L = (14.22, 8.0)
 TEMPAT.clear(); TEMPAT.update({
-    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5), ('cg-sungai', cg_sungai, 1.9), ('cg-genggam', cg_genggam, 1.0), ('cg-payung', cg_payung, 1.3))},
+    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5), ('cg-sungai', cg_sungai, 1.9), ('cg-genggam', cg_genggam, 1.0), ('cg-payung', cg_payung, 1.3), ('cg-peluk', cg_peluk, 1.2), ('cg-meja', cg_meja(True), 1.0), ('cg-meja-tirta', cg_meja(False), 1.0))},
     'f-meja': (meja_makan(ADA, ADA), 8.0, 2.7, 0, 160, 9), 'f-meja-dingin': (meja_makan(KOSONG, DINGIN), 8.0, 2.7, 0, 160, 9), 'f-kerja': (meja_walikota, 7.4, 2.5, 0, 160, 9), 'f-ranjang': (ranjang, 4.8, 1.9, .1, 200, 9), 'f-ranjang-rs': (ranjang_rs, 4.8, 1.9, .1, 200, 9), 'f-kaca': (kaca, 11.4, 5.7, 0, 130, 3),
     'f-gerobak': (G.gerobak, 5.4, 4.6, .3, 160, 11),
     'b-buku': (buku, 1.7, 1.9, 0, 220, 0), 'b-lukisan': (lukisan, 2.6, 1.95, 0, 220, 0), 'b-serum': (serum, 1.0, 1.35, .08, 260, 8), 'b-kertas': (kertas, 2.0, 1.3, 0, 220, 0), 'b-surat': (surat, 1.8, 1.9, 0, 220, 0), 'b-mangkuk': (lambda p: mangkuk(p, -.1), 1.9, 1.5, .08, 220, 16), 'b-mangkuk-dingin': (lambda p: mangkuk(p, -.1, uap=False), 1.9, 1.5, .08, 220, 16), 'b-gembok': (i_gembok, 1.2, 1.35, .08, 110, 8), 'b-koin': (koin, 1.15, 1.15, .06, 110, 11), 'b-piala': (i_piala, 1.6, 1.5, .08, 110, 8), 'b-hati': (lambda p: plate(MERAH, p, H.HEART(.55), .05, (0, 0, .7), line=0), 1.6, 1.5, 0, 110, 0),

@@ -4,7 +4,7 @@
 
 [![Layar judul: klik untuk bermain](gambar/sampul.jpg)](https://retrofrog.github.io/pulang-bubu/)
 
-Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Cerita ini sedih dan memiliki tujuh akhir.
+Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Cerita ini memiliki dua belas akhir: tujuh yang sedih dan lima yang bahagia.
 
 Buka tautan di atas, atau buka `index.html` di browser. Game ini tidak perlu dipasang dan dapat dimainkan di komputer maupun ponsel.
 
@@ -30,6 +30,7 @@ Permainan tersimpan otomatis di browser.
 - `suara.js`: musik dan efek suara yang dibuat langsung di browser.
 - `alat/uji.js`: memeriksa kata tidak baku, gambar, dan semua cabang cerita. Jalankan `node alat/uji.js` setelah mengubah naskah.
 - `alat/baca.js`: mencetak cerita menurut urutan pilihan, misalnya `node alat/baca.js 1322323132221`, supaya naskah mudah dibaca ulang.
+- `alat/peluang.js`: menghitung peluang setiap akhir cerita. Jalankan setelah mengubah syarat atau angka.
 - `alat/uji_layar.js`: mengukur semua teks dan memainkan cerita lewat tombol. Jalankan di konsol browser saat game terbuka.
 - `alat/versi.js`: menandai versi supaya ponsel selalu memuat yang terbaru. Jalankan `node alat/versi.js` setiap kali sebelum mengunggah.
 - `alat/server.js`: server lokal. Jalankan `node alat/server.js`, lalu buka http://localhost:5182.

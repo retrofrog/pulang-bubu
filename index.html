@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b1f3f">
 <title>Pulang, Bubu</title>
-<meta name="description" content="Game cerita dengan pilihan dan tujuh akhir. Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
+<meta name="description" content="Game cerita dengan pilihan dan dua belas akhir, sedih maupun bahagia. Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
 <meta property="og:title" content="Pulang, Bubu">
 <meta property="og:description" content="Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
 <meta property="og:type" content="website">
@@ -111,6 +111,7 @@ button { cursor: pointer; }
 #bab { background: var(--tinta); color: var(--krim); display: grid; place-content: center; text-align: center; cursor: pointer; }
 #bab b { font-size: 24px; color: var(--emas); } #bab h2 { font-size: clamp(42px, 8vw, 84px); font-weight: 900; line-height: 1.05; padding: 0 20px; text-wrap: balance; }
 #tamat { background: linear-gradient(#2a1830, #4b2748); color: var(--krim); display: grid; padding: 26px 20px; }
+#tamat.bahagia { background: linear-gradient(#7c2b4c, #b0503a); }
 #tamat main { margin: auto; max-width: 720px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 15px; }
 .bingkai { position: relative; overflow: hidden; aspect-ratio: 16 / 9; width: 100%; border: 3px solid var(--tinta); border-radius: 14px; background: #8ccbf0; flex: none; }
 .bingkai > div { position: absolute; inset: 0; } .bingkai .latar { background: 50% 82% / cover; } .bingkai .rona { mix-blend-mode: multiply; }
@@ -132,6 +133,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 .galeri { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 12px; }
 .kartu { border: 3px solid var(--tinta); border-radius: 18px; padding: 13px; text-align: center; background: #fff; display: flex; flex-direction: column; align-items: center; gap: 5px; }
 .kartu > img { height: 80px; max-width: 100%; object-fit: contain; } .kartu b { font-size: 19px; line-height: 1.2; } .kartu span { font-size: 16px; line-height: 1.3; }
+.kartu.bahagia { background: #fff0c4; }
 .kartu.belum { background: #e9dfe4; } .kartu.belum > img { height: 56px; margin: 12px 0; opacity: .7; }
 .atur { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 48px; font-weight: 600; } .atur input[type=checkbox] { width: 30px; height: 30px; accent-color: var(--merah); } .atur input[type=range] { width: 46%; accent-color: var(--merah); height: 30px; }
 #bab p { font-size: 22px; margin-top: 12px; } .orang { display: flex; align-items: center; gap: 12px; } .orang img { height: 84px; flex: none; } .orang b { color: var(--merah); }
@@ -141,6 +143,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
   :root { --panel: max(258px, 33vh); }
   #panggung { --t: min(66%, 70vw); }
   .memilih { --panel: 112px; } .memilih #isi { padding: 14px 20px; } #teks.panjang { font-size: calc(19px * var(--huruf)); line-height: 1.36; }
+  #latar.geser { animation: geser 9s ease-in-out 1s both; } @keyframes geser { from { background-position-x: 0%; } to { background-position-x: 100%; } }
   #isi { padding: 30px 20px 42px; } #teks { font-size: calc(21px * var(--huruf)); }
   .ukur { font-size: 16px; padding-right: 10px; height: 42px; } .ukur small { display: none; } .ukur img { height: 24px; width: 25px; } .ukur i { left: 4px; font-size: 16px; }
   #atas { gap: 6px; left: 8px; right: 8px; } .bulat { padding: 0 12px; font-size: 15px; }
@@ -180,10 +183,10 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = 'e0fc745b39';
+const VERSI = '5d6f0b929b';
 // Jika versi di server lebih baru daripada halaman yang tersimpan di ponsel, muat ulang sebelum permainan dimulai.
 if (location.protocol !== 'file:') fetch('index.html?cek=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/const VERSI = '(\w+)'/) || [])[1]; if (!v || v === VERSI) return; const u = new URL(location.href); if (u.searchParams.get('v') === v) return; u.searchParams.set('v', v); location.replace(u); }).catch(() => {});
 </script>
-<script src="mesin.js?v=e0fc745b39"></script><script src="naskah.js?v=e0fc745b39"></script><script src="suara.js?v=e0fc745b39"></script><script src="game.js?v=e0fc745b39"></script>
+<script src="mesin.js?v=5d6f0b929b"></script><script src="naskah.js?v=5d6f0b929b"></script><script src="suara.js?v=5d6f0b929b"></script><script src="game.js?v=5d6f0b929b"></script>
 </body>
 </html>

@@ -11,7 +11,7 @@
   M.v.warga = M.v.kas = 100; M.v.janji = 4; angka(); $('#t-lewati').hidden = false;  // baris atas pada keadaan terpanjang
   for (const e of document.querySelectorAll('#atas .ukur, #atas button')) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth) salah.add(`Terpotong di tepi layar: ${e.id} (${Math.round(r.right)} dari ${innerWidth})`); }
   const temu = {}; let kali = 0; const t0 = Date.now();
-  while (Object.keys(temu).length < 7 && Date.now() - t0 < 40000) {
+  while (Object.keys(temu).length < Object.keys(AKHIR).length && Date.now() - t0 < 40000) {
     judul(); kali++; S.main = null; judul(); $('#j-main').click();
     for (let i = 0; i < 500; i++) {
       terkunci = false; if (!$('#bab').hidden) { $('#bab').click(); continue; }
