@@ -14,6 +14,8 @@ Buka tautan di atas, atau buka `index.html` di browser. Game ini tidak perlu dip
 - Tekan salah satu pilihan, atau gunakan tombol 1 sampai 4.
 - Perhatikan kepercayaan warga, kas kota, dan jumlah makan malam Bubu bersama Dudu. Ketiganya memengaruhi cerita.
 - Tekan Esc atau Menu untuk membuka riwayat, daftar akhir cerita, dan pengaturan.
+- Akhir cerita yang sudah ditemukan dapat dibaca lagi dari daftar Akhir Cerita.
+- Di Pengaturan, kamu dapat menyalakan lanjut otomatis dan mengubah kecepatan serta ukuran teks.
 - Tombol Lewati muncul pada bagian yang sudah pernah dibaca.
 - Layar akhir menampilkan keputusan yang membawamu ke sana.
 - Setelah menemukan satu akhir cerita, kamu dapat memulai lagi dari bab mana pun.
@@ -35,7 +37,7 @@ Permainan tersimpan otomatis di browser.
 ## Menulis naskah
 
 - `== nama | Bab 1 | Judul | Waktu` membuat label. Bagian setelah tanda garis hanya diperlukan untuk awal bab.
-- `@latar`, `@depan`, `@tokoh`, `@benda`, `@musik`, dan `@suara` mengatur panggung.
+- `@latar`, `@depan`, `@tokoh`, `@benda`, `@musik`, dan `@suara` mengatur panggung. `@jeda 1.5` memberi hening selama 1,5 detik sebelum kalimat berikutnya.
 - `Nama (raut): kalimat` adalah dialog. Baris tanpa nama adalah narasi. Baris yang diawali `~` adalah isi buku atau surat.
 - `? pertanyaan` membuka pilihan. Setiap baris `* teks | petunjuk -> label` adalah satu pilihan.
 - `@atur kas-5 tahu=1` mengubah angka. `{syarat}` di awal baris membuat baris itu tampil hanya jika syaratnya terpenuhi.

@@ -29,7 +29,7 @@ while (tumpuk.length) {
       if (o.t === 'depan' && a[0] !== '-' && !ada('f-' + a[0])) salah.push('Gambar hilang: f-' + a[0]);
       if (o.t === 'benda' && a[0] !== '-' && !ada('b-' + a[0])) salah.push('Gambar hilang: b-' + a[0]);
       if (o.t === 'tokoh') { tokoh = {}; for (const x of a) { const m = x.match(/^(kiri|tengah|kanan)=(.+):(\w+)$/); if (!m) { salah.push('Tokoh salah tulis: ' + o.a); continue; } tokoh[m[1]] = m[2]; if (!ada(`${m[2]}-${m[3]}`)) salah.push(`Gambar hilang: ${m[2]}-${m[3]}`); } }
-      if (!['latar', 'depan', 'benda', 'tokoh', 'musik', 'suara', 'atur'].includes(o.t)) salah.push('Perintah tidak dikenal: ' + o.t);
+      if (!['latar', 'depan', 'benda', 'tokoh', 'musik', 'suara', 'atur', 'jeda'].includes(o.t)) salah.push('Perintah tidak dikenal: ' + o.t);
     });
     const o = C.op[p]; opDilihat.add(p); n++;
     if (o.siapa) { const t = Object.values(tokoh).find(x => awalan[o.siapa].test(x)); if (o.raut && !t) salah.push(`${o.siapa} berbicara tanpa terlihat: "${o.teks}"`); if (t && o.raut && !ada(`${t}-${o.raut}`)) salah.push(`Gambar hilang: ${t}-${o.raut}`); }

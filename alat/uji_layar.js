@@ -1,7 +1,7 @@
 // Dijalankan di konsol browser saat game terbuka. Mengukur semua teks dan pilihan pada ukuran layar ini,
 // lalu memainkan cerita lewat tombol sungguhan sampai semua akhir cerita ditemukan.
 (async () => {
-  const simpanan = localStorage.getItem('pulang-bubu'), salah = new Set(), tunggu = ms => new Promise(r => setTimeout(r, ms)); S.atur.cepat = 4; const galat = e => salah.add('Galat: ' + e.message); addEventListener('error', galat);
+  const simpanan = localStorage.getItem('pulang-bubu'), salah = new Set(), tunggu = ms => new Promise(r => setTimeout(r, ms)); S.atur.cepat = 4; S.atur.otomatis = false; jedaPilih = 0; const galat = e => salah.add('Galat: ' + e.message); addEventListener('error', galat);
   const main = (id, v = {}) => { M = { p: C.label[id], v: { ...AWAL, ...v }, a: {}, bab: 'bab1', riwayat: [] }; buka('main'); $('#pilihan').hidden = true; jalan(); if (!$('#bab').hidden) layarBab.tutup(); };
   main('bab1');
   for (const o of C.op) {

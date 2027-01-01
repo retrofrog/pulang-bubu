@@ -31,6 +31,7 @@ const Suara = (() => {
     hujanS = n; const s = ac.createBufferSource(); s.buffer = n; s.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1500; f.Q.value = .4; hujanG = ac.createGain(); hujanG.gain.value = 0; s.connect(f); f.connect(hujanG); hujanG.connect(efek); s.start();
     volume(); jadwal = ac.currentTime + .1; jam = setInterval(isi, 200);
   }
+  document.addEventListener('visibilitychange', () => { if (ac) document.hidden ? ac.suspend() : ac.resume(); });  // diam saat game tidak terlihat
   function volume(m, e) { if (m != null) volMusik = m; if (e != null) volEfek = e; if (ac) { musik.gain.value = volMusik * 1.5; efek.gain.value = volEfek * 1.9; } }
   function bunyi(n, t, lama, keras, tuju, jenis = 'sine') {
     for (const [k, v] of [[1, 1], [3, .16], [5.4, .05]]) { const o = ac.createOscillator(), g = ac.createGain(); o.type = jenis; o.frequency.value = hz(n) * k; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(keras * v, t + .012); g.gain.exponentialRampToValueAtTime(.0004, t + lama / k ** .5); o.connect(g); g.connect(tuju); o.start(t); o.stop(t + lama); }
