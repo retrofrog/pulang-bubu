@@ -184,10 +184,19 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = 'd71959fc43';
-// Jika versi di server lebih baru daripada halaman yang tersimpan di ponsel, muat ulang sebelum permainan dimulai.
-if (location.protocol !== 'file:') fetch('index.html?cek=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/const VERSI = '(\w+)'/) || [])[1]; if (!v || v === VERSI) return; const u = new URL(location.href); if (u.searchParams.get('v') === v) return; u.searchParams.set('v', v); location.replace(u); }).catch(() => {});
+const VERSI = 'a067621e7e';
+// Menanyakan versi di server saat halaman dibuka dan saat pemain kembali ke tab ini.
+// Di layar judul, halaman langsung dimuat ulang. Di tengah cerita, pembaruan menunggu sampai pemain kembali ke layar judul.
+let versiBaru = '', terakhirCek = 0, sudahMulai = false;
+function pakaiVersiBaru() { const u = new URL(location.href); if (!versiBaru || u.searchParams.get('v') === versiBaru) return false; u.searchParams.set('v', versiBaru); location.replace(u); return true; }
+function cekVersi() {
+  if (location.protocol === 'file:' || Date.now() - terakhirCek < 60000) return; terakhirCek = Date.now();
+  fetch('index.html?cek=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/const VERSI = '(\w+)'/) || [])[1]; if (!v || v === VERSI) return; versiBaru = v; if (!sudahMulai) pakaiVersiBaru(); }).catch(() => { terakhirCek = 0; });
+}
+cekVersi();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) cekVersi(); });
+addEventListener('pageshow', e => { if (e.persisted) cekVersi(); });
 </script>
-<script src="mesin.js?v=d71959fc43"></script><script src="naskah.js?v=d71959fc43"></script><script src="suara.js?v=d71959fc43"></script><script src="game.js?v=d71959fc43"></script>
+<script src="mesin.js?v=a067621e7e"></script><script src="naskah.js?v=a067621e7e"></script><script src="suara.js?v=a067621e7e"></script><script src="game.js?v=a067621e7e"></script>
 </body>
 </html>

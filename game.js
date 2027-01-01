@@ -130,7 +130,7 @@ function layarBab(o) {
   const tutup = () => { if (sudah) return; sudah = true; clearTimeout(w); M.p++; b.hidden = true; b.onclick = null; jalan(); }, w = setTimeout(tutup, 3200); b.onclick = tutup; layarBab.tutup = tutup; layarBab.batal = () => { sudah = true; clearTimeout(w); b.hidden = true; };
 }
 const buka = id => { for (const x of ['main', 'judul', 'tamat']) $('#' + x).hidden = x !== id; };
-function mulai(m) { layarBab.batal?.(); Suara.mulai(); M = m; buka('main'); memilih(false); $('#lanjut').focus({ preventScroll: true }); $('#pilihan').hidden = true; if (M.a.musik) Suara.musik(M.a.musik); if (M.a.latar) gambarPanggung(M.a); jalan(); }
+function mulai(m) { sudahMulai = true; layarBab.batal?.(); Suara.mulai(); M = m; buka('main'); memilih(false); $('#lanjut').focus({ preventScroll: true }); $('#pilihan').hidden = true; if (M.a.musik) Suara.musik(M.a.musik); if (M.a.latar) gambarPanggung(M.a); jalan(); }
 const baru = () => mulai({ p: 0, v: { ...AWAL }, a: {}, bab: 'prolog', riwayat: [] });
 const keBab = id => mulai({ p: C.label[id], v: { ...AWAL, ...S.bab[id] }, a: {}, bab: id, riwayat: [] });
 /* Akhir cerita dapat dibaca ulang jika pilihan terakhirnya masih menuju akhir yang sama dalam naskah ini */
@@ -152,6 +152,7 @@ function tamat(id) {
   $('#k-ulang').onclick = () => keBab(babAkhir.startsWith('bab5') ? 'bab4' : babAkhir); $('#k-galeri').onclick = galeri; $('#k-judul').onclick = judul; $('#tamat h2').focus({ preventScroll: true }); $('#tamat').scrollTop = 0;
 }
 function judul() {
+  sudahMulai = false; if (pakaiVersiBaru()) return;  // pembaruan yang menunggu selama cerita berjalan
   layarBab.batal?.(); clearInterval(ketik); clearTimeout(tunggu); M = null; buka('judul'); Suara.hujan(false); Suara.musik('hangat'); const ada = !!S.main, n = Object.keys(S.akhir).length, lengang = S.suasana === 'sedih';  // meja judul mengikuti akhir cerita yang terakhir ditemukan
   $('#judul').style.backgroundImage = `url(${G('s-makan')})`;
   $('#judul .tokoh').innerHTML = `<img alt="" style="height:86%;left:30%;bottom:8%" src="${G(lengang ? 'bubu-hitam-diam' : 'walikota-senang')}">${lengang ? '' : `<img alt="" style="height:86%;left:68%;bottom:8%" src="${G('dudu-rumah-senang')}">`}<img alt="" style="width:118%;left:50%;bottom:-20%" src="${G(lengang ? 'f-meja-dingin' : 'f-meja')}">`;
