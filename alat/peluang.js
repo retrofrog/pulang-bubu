@@ -1,7 +1,7 @@
 // Peluang setiap akhir cerita, untuk pemain yang memilih acak dan pemain yang berniat baik: node alat/peluang.js
 const { AWAL, baca, maju, TAMPAK, benar } = require('../mesin.js'), { AKHIR, NASKAH } = require('../naskah.js'), C = baca(NASKAH);
 // pemain berniat baik lebih sering memilih jujur, adil, dan pulang, tetapi tidak selalu
-const BAIK = ['b1_bendungan', 'b1_rs', 'b1_beras', 'b1_tolak', 'b1_pulang', 'b2_ungsi', 'b2_pulang', 'b2_maaf', 'b3_antre', 'b3_akhir', 'b3_pulang', 'b3_dokter', 'b4_beli', 'b4_patuh', 'b4_siar', 'a_pulang', 'a_jalan_mohon', 'a_dosis_jujur', 'a_kaca'];
+const BAIK = ['b1_bendungan', 'b1_rs', 'b1_beras', 'b1_tolak', 'b1_pulang', 'b2_ungsi', 'b2_pulang', 'b2_maaf', 'b3_antre', 'b3_akhir', 'b3_pulang', 'b3_dokter', 'b4_beli', 'b4_patuh', 'a_jalan_mohon', 'a_dosis_jujur', 'a_kaca'];
 for (const [nama, niat] of [['acak', 1], ['berniat baik', 3]]) {
   const n = {}, N = 30000;
   for (let i = 0; i < N; i++) for (let p = 0, v = { ...AWAL }; ;) {

@@ -1,5 +1,5 @@
 /* Membaca naskah dan menjalankan cerita tanpa tampilan. Dipakai oleh game.js dan alat/uji.js. */
-const AWAL = { warga: 50, kas: 60, janji: 0, berjanji: 0, bendungan: 0, rs: 0, beras: 0, utang: 0, m1: 0, m2: 0, m3: 0, sungai: '', tirta: 1, pidato: '', izin: 0, aturan: '', cepat: 0, tahu: 0, beli: 0, siar: 0, jalur: '', paksa: 0, tunggu: 0, jujur: 0 };
+const AWAL = { warga: 50, kas: 60, janji: 0, berjanji: 0, bendungan: 0, rs: 0, beras: 0, utang: 0, m1: 0, m2: 0, m3: 0, sungai: '', tirta: 1, pidato: '', izin: 0, aturan: '', cepat: 0, tahu: 0, beli: 0, jalur: '', paksa: 0, tunggu: 0, jujur: 0 };
 const ALAMI = new Set(['warga', 'kas']);
 const _fungsi = {};
 function benar(syarat, v) {

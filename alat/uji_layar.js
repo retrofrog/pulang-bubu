@@ -12,11 +12,11 @@
   for (const e of document.querySelectorAll('#atas .ukur, #atas button')) { const r = e.getBoundingClientRect(); if (r.left < 0 || r.right > innerWidth) salah.add(`Terpotong di tepi layar: ${e.id} (${Math.round(r.right)} dari ${innerWidth})`); }
   const temu = {}; let kali = 0; const t0 = Date.now();
   while (Object.keys(temu).length < Object.keys(AKHIR).length && Date.now() - t0 < 40000) {
-    judul(); kali++; S.main = null; judul(); $('#j-main').click();
+    judul(); kali++; S.main = null; judul(); $('#j-main').click(); const jalur = kali === 1 ? [...'2311111221121'] : [];  // akhir sejati terlalu jarang ditemukan secara acak
     for (let i = 0; i < 500; i++) {
       terkunci = false; if (!$('#bab').hidden) { $('#bab').click(); continue; }
       if (!$('#tamat').hidden) { temu[$('#tamat h2').textContent] = 1; break; }
-      if (!$('#pilihan').hidden) { const b = [...document.querySelectorAll('.opsi:not(:disabled)')]; b[Math.floor(Math.random() * b.length)].click(); } else $('#kotak').click();
+      if (!$('#pilihan').hidden) { const b = [...document.querySelectorAll('.opsi:not(:disabled)')]; b[jalur.length ? jalur.shift() - 1 : Math.floor(Math.random() * b.length)].click(); } else $('#kotak').click();
       if (i % 50 === 0) await tunggu(0);
     }
   }

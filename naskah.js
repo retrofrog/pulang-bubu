@@ -1,5 +1,5 @@
 /* Naskah lengkap Pulang, Bubu. Aturan bahasa ada di D:/Projects/CLAUDE.md. Cara menulisnya dijelaskan di README.md. */
-// adegan: latar, waktu, benda depan, dan tokoh pada gambar akhir cerita. bahagia: 1 untuk akhir yang bahagia
+// adegan: latar, waktu, benda depan, dan tokoh pada gambar akhir cerita. bahagia: 1 untuk satu-satunya akhir yang bahagia
 const AKHIR = {
   kursi:   { nama: 'Kursi Kosong', petunjuk: 'Tetaplah bertugas pada malam terakhir.', sebab: 'Bubu memberikan obat itu kepada Kiki, lalu memilih menjaga warga di hilir pada malam terakhir Dudu.', adegan: { latar: 'makan', waktu: 'kelam', depan: 'meja-dingin', tokoh: { kiri: ['bubu-hitam', 'sedih'] } } },
   tujuh:   { nama: 'Pukul Tujuh', petunjuk: 'Pulanglah pada malam terakhir.', sebab: 'Bubu memberikan obat itu kepada Kiki, lalu memilih menemani Dudu dan meninggalkan tugasnya di bendungan.', adegan: { latar: 'cg-genggam', waktu: 'malam', depan: '', tokoh: {} } },
@@ -8,11 +8,7 @@ const AKHIR = {
   salah:   { nama: 'Pengakuan Dudu', petunjuk: 'Tanda tangani kontrak itu, lalu sembunyikan.', sebab: 'Bubu menukar Hutan Hulu dengan obat, lalu membakar buktinya. Dudu dipenjara karena kesalahan yang tidak ia lakukan.', adegan: { latar: 'penjara', waktu: 'malam', depan: 'kaca', tokoh: { kiri: ['walikota', 'sedih'], kanan: ['dudu-tahanan', 'sedih'] } } },
   jalan:   { nama: 'Jalan Tertutup', petunjuk: 'Hilangkan kepercayaan warga, lalu patuhilah aturan obat ketika Dudu tidak akan mendapat giliran.', sebab: 'Keputusan Bubu membuat warga berhenti percaya kepadanya. Kemarahan mereka menutup jalan ambulans Dudu.', adegan: { latar: 'dinas', waktu: 'malam', depan: 'massa', tokoh: { tengah: ['walikota', 'sedih'] } } },
   kenalan: { nama: 'Perkenalkan, Aku Bubu', petunjuk: 'Sadari penyakit Dudu lebih awal, lalu tunggu gilirannya.', sebab: 'Penyakit Dudu diketahui lebih awal, tetapi gilirannya tiba setelah hari kesepuluh. Obat itu menyelamatkan nyawanya, bukan ingatannya.', adegan: { latar: 'makan', waktu: 'siang', depan: 'meja', tokoh: { kiri: ['bubu-rumah', 'senang'], kanan: ['dudu-rumah', 'diam'] } } },
-  kursi12: { bahagia: 1, nama: 'Dua Belas Kursi', petunjuk: 'Patuhilah antrean obat ketika warga benar-benar percaya kepadamu.', sebab: 'Bubu berlaku adil kepada semua orang, termasuk keluarganya sendiri. Warga membalasnya dengan mengembalikan nomor mereka untuk Dudu.', adegan: { latar: 'cg-meja', waktu: 'siang', depan: '', tokoh: {} } },
-  pesawat: { bahagia: 1, nama: 'Sebelum Fajar', petunjuk: 'Lawanlah Pak Senin secara terbuka, dan jangan pernah berutang budi kepadanya.', sebab: 'Bubu tidak pernah menerima uang Pak Senin, jadi warga percaya kepadanya. Para pekerja Pak Senin sendiri yang menerbangkan obat itu.', adegan: { latar: 'cg-peluk', waktu: 'siang', depan: '', tokoh: {} } },
-  pulang:  { bahagia: 1, nama: 'Pulang', petunjuk: 'Tanda tangani kontrak itu, lalu perbaikilah sebelum terlambat.', sebab: 'Bubu mengakui kesalahannya sebelum sebatang pohon pun ditebang. Ia kehilangan jabatannya, tetapi dapat pulang.', adegan: { latar: 'cg-sungai', waktu: 'sore', depan: '', tokoh: {} } },
-  terbuka: { bahagia: 1, nama: 'Jalan yang Terbuka', petunjuk: 'Mintalah maaf kepada warga, belilah obat untuk mereka, lalu mohonlah jalan.', sebab: 'Bubu pernah meminta maaf kepada warga dan membeli obat untuk semua orang. Ketika ia memohon jalan, warga membukanya.', adegan: { latar: 'kampung', waktu: 'sore', depan: 'gerobak', tokoh: { kiri: ['bubu-lama', 'senang'], kanan: ['dudu', 'senang'] } } },
-  halaman: { bahagia: 1, nama: 'Halaman demi Halaman', petunjuk: 'Pulanglah pada malam hujan, sadari penyakit Dudu lebih awal, dan jangan biarkan bendungan jebol.', sebab: 'Bubu pulang pada malam hujan ketika listrik padam. Kenangan malam itulah yang membawa ingatan Dudu kembali.', adegan: { latar: 'makan', waktu: 'siang', depan: 'meja', tokoh: { kiri: ['bubu-rumah', 'senang'], kanan: ['dudu-rumah', 'senang'] } } },
+  kursi12: { bahagia: 1, nama: 'Dua Belas Kursi', petunjuk: 'Jadilah wali kota yang adil dan jujur, tanpa pernah membiarkan Dudu menunggu sendirian. Satu keputusan yang keliru sudah cukup untuk mengubah akhirnya.', sebab: 'Bubu mendengarkan peringatan, mengakui tanggung jawabnya, dan tidak berutang budi kepada siapa pun. Ia juga selalu pulang ketika Dudu menunggu. Ketika Bubu tidak dapat menolong suaminya, wargalah yang menolongnya.', adegan: { latar: 'cg-meja', waktu: 'siang', depan: '', tokoh: {} } },
 };
 /* Ringkasan keputusan di layar akhir: [syarat, kalimat] */
 const JEJAK = [
@@ -20,7 +16,9 @@ const JEJAK = [
   ["sungai=='ungsi'", 'Tiga kampung diungsikan sebelum banjir datang.'], ["sungai=='periksa'", 'Insinyur dijadwalkan berangkat, tetapi air datang lebih cepat.'], ["sungai=='diam'", 'Peringatan Pak Tirta dirahasiakan.'],
   ["aturan=='antre'", 'Obat dibagikan sesuai urutan mendaftar.'], ["aturan=='akhir'", 'Keluarga Wali Kota mendapat giliran obat paling akhir.'], ["aturan=='pejabat'", 'Para pejabat mendapat obat lebih dahulu.'],
   ['cepat', 'Penyakit Dudu diketahui pada hari keempat.'], ['!cepat', 'Penyakit Dudu baru diketahui pada hari kesembilan.'],
-  ['utang', 'Sumbangan Pak Senin diterima.'], ['!utang', 'Sumbangan Pak Senin ditolak.'], ['siar', 'Kontrak Pak Senin dibacakan di televisi.'], ['beli', 'Kas kota dipakai untuk membeli obat tambahan.'],
+  ["pidato=='maaf'", 'Bubu mengakui tanggung jawabnya atas banjir.'], ["pidato=='cuaca'", 'Bubu menyalahkan hujan atas banjir itu.'], ["pidato=='lama'", 'Bubu menyalahkan para wali kota sebelumnya.'],
+  ['!m1', 'Dudu makan malam sendirian pada hari pelantikan.'], ['!m2', 'Dudu makan malam sendirian pada malam banjir.'], ['!m3', 'Dudu makan malam sendirian pada malam truk obat berangkat.'],
+  ['utang', 'Sumbangan Pak Senin diterima.'], ['!utang', 'Sumbangan Pak Senin ditolak.'], ['beli', 'Kas kota dipakai untuk membeli obat tambahan.'],
 ];
 const ORANG = [
   ['walikota', 'Bubu', 'Wali Kota Bening. Dahulu ia berjualan sup di Kampung Bambu.'],
@@ -206,7 +204,8 @@ Meskipun begitu, Bubu menyimpan semua kertas itu di laci mejanya.
 @depan meja
 @musik hangat
 @tokoh kiri=kiki:senang kanan=dudu-rumah:senang
-Pada malam biasa, Bubu sering pulang tepat waktu. Pada malam yang sulit, belum tentu.
+{!m1} Pada malam biasa, Bubu sering pulang tepat waktu. Pada malam yang sulit, belum tentu.
+{m1} Hampir setiap malam, Bubu pulang tepat waktu. Pada malam yang sulit pun, ia berusaha pulang.
 Jika Sekar harus bekerja sampai malam, Kiki menunggunya di rumah dinas bersama Dudu.
 Kiki (diam): Paman Dudu, mengapa kursinya ada dua belas?
 Dudu (senang): Supaya kita dapat memilih tempat duduk yang paling dekat.
@@ -249,7 +248,7 @@ Pak Tirta (sedih): Kalau begitu, saya akan berjaga di sana, Bu. Jika airnya naik
 @depan kerja
 @musik sunyi
 @tokoh kiri=walikota:diam kanan=sekar:sedih
-Jam menunjukkan pukul enam lewat lima puluh. Listrik di beberapa wilayah mulai padam.
+Jam menunjukkan pukul enam lewat empat puluh. Listrik di beberapa wilayah mulai padam.
 Sekar (sedih): Warga takut, Bu. Stasiun televisi kota meminta Ibu berbicara langsung malam ini, tepat pukul tujuh.
 ? Ke mana Bubu pergi malam ini?
 * Pulang untuk makan malam. | Pak Gembul akan berpidato menggantikan Bubu. Warga mungkin kecewa. -> b2_pulang
@@ -548,8 +547,6 @@ Dudu (diam): Jangan memakai kursimu untuk menolongku. Aku tidak akan sanggup dud
 * {!antri&&kas<30} Berikan dosis itu kepada pemiliknya. | Dudu tidak akan mendapat obat. Kas kota juga tidak cukup untuk membelinya. -> b4_patuh
 * {antri&&kas>=30} Berikan dosis itu kepada pemiliknya, lalu beli obat tambahan. | Giliran Dudu tiba tiga hari lagi, setelah hari kesepuluh. Kapal obat tiba enam hari lagi. -> b4_beli
 * {!antri&&kas>=30} Berikan dosis itu kepada pemiliknya, lalu beli obat tambahan. | Obat tiba enam hari lagi. Terlambat bagi Dudu, tetapi tidak bagi pasien lain. -> b4_beli
-* {!utang} Bacakan kontrak itu di televisi malam ini juga. | Dosis malam ini tetap untuk anak itu. Nasib Dudu bergantung pada kepercayaan warga kepada Bubu. -> b4_siar
-* {utang} Bacakan kontrak itu di televisi malam ini juga. | Dosis malam ini tetap untuk anak itu. Pak Senin pasti membalas dengan mengungkit sumbangannya. -> b4_siar
 * Berikan dosis malam ini kepada Dudu. | Dudu selamat. Anak itu tidak. -> b4_ambil
 * Tanda tangani kontrak Pak Senin. | Semua pasien selamat. Hutan Hulu akan ditebang. -> b4_kontrak
 
@@ -566,40 +563,19 @@ Bubu (sedih): Berikan obat itu kepada pemiliknya. Hubungi pabriknya di Pulau Teh
 Dokter Laras (sedih): Kapalnya baru tiba enam hari lagi, Bu.
 Bubu (sedih): Saya tahu. Masih banyak orang yang dapat menunggu enam hari.
 @ke b4_sekar
-== b4_siar
-@atur siar=1
-@tokoh kiri=walikota:sedih tengah=dudu-sakit:pejam kanan=dokter:sedih
-Bubu (sedih): Berikan dosis malam ini kepada pemiliknya, Dokter. Setelah itu, nyalakan televisi.
-@latar balaikota malam hujan
-@depan massa
-@musik tegang
-@tokoh tengah=walikota:sedih
-Malam itu juga, Bubu berdiri di depan Balai Kota dan membacakan kontrak itu di hadapan kamera.
-Bubu (sedih): Ada seribu dosis obat di gudang Pak Senin. Ia hanya mau menyerahkannya jika saya menjual Hutan Hulu. Saya tidak akan menjualnya.
-Bubu (tangis): Kepada siapa pun yang memegang kunci gudang itu: mungkin anak Anda juga sedang mengantre.
-@jika !utang&&warga>=50 -> bab5_pesawat
-{utang} Satu jam kemudian, Pak Senin menjawab di saluran yang sama. Ia menunjukkan bukti sumbangan yang pernah diterima Bubu.
-{utang} Sejak itu, banyak orang meragukan ucapan Bubu. Mereka mengira keduanya hanya bertengkar soal uang.
-{!utang} Namun, warga sudah terlalu sering kecewa. Banyak yang mengira Bubu hanya sedang mencari orang lain untuk disalahkan.
-@atur warga-15
-Bubu menunggu di landasan sampai subuh. Tidak ada pesawat yang datang.
-{kas>=30} @atur kas-30 beli=1
-{beli} Sebelum kembali ke kantor, ia memesan obat tambahan dari Pulau Teh. Kapalnya baru tiba enam hari lagi.
-@ke b4_sekar
 == b4_sekar
 @latar kerja pagi
 @depan kerja
 @musik sedih
 @tokoh kiri=walikota:sedih kanan=sekar:sedih
-{!siar} Keesokan paginya, Bubu menolak tawaran Pak Senin. Hutan Hulu tidak akan ditebang.
-{siar} Pagi itu, Bubu duduk di kantornya tanpa sempat tidur. Hutan Hulu tetap tidak dijual.
+Keesokan paginya, Bubu menolak tawaran Pak Senin. Hutan Hulu tidak akan ditebang.
 Tidak lama kemudian, Sekar masuk tanpa mengetuk pintu.
 Sekar (tangis): Semalam Kiki mendapat obat, Bu. Pagi ini demamnya turun.
 {aturan=='pejabat'&&!tahu} Sekar (sedih): Saya berhak didahulukan, tetapi saya tidak tega melewati antrean. Hampir saja Kiki tidak tertolong.
 Sekar (sedih): Lalu Dokter Laras memberi tahu saya tentang Pak Dudu. Ibu tahu dosis itu ada, tetapi Ibu tidak mengambilnya.
 {tahu} Bubu (sedih): Kiki pernah memberi saya payung. Saya hanya mengembalikannya.
 {!tahu} Bubu baru mengetahui siapa anak itu. Ia harus berpegangan pada meja.
-@jika utang&&!siar -> b4_koran
+@jika utang -> b4_koran
 @ke b4_arah
 == b4_koran
 @atur warga-15
@@ -609,7 +585,9 @@ Pagi itu juga, semua koran memuat berita yang sama: Wali Kota pernah menerima ua
 Bubu (sedih): Uang itu memang masuk ke kas kota. Namun, siapa yang akan percaya kepada saya sekarang?
 @ke b4_arah
 == b4_arah
-@jika aturan!='pejabat'&&warga>=75 -> bab5_kembali
+// Satu-satunya jalan ke akhir bahagia. Setiap syarat disebut lagi di bab5_kembali.
+@jika m1&&m2&&cepat&&!utang&&sungai=='ungsi'&&pidato=='maaf'&&aturan!='pejabat' -> bab5_kembali
+Hari itu, puluhan pasien sembuh tanpa obat. Mereka tetap menyimpan nomor mereka karena khawatir keluarga mereka akan sakit. Tidak satu pun nomor dikembalikan.
 @jika antri -> bab5_kenalan
 @jika warga<50 -> bab5_jalan
 @ke bab5_patuh
@@ -711,7 +689,7 @@ Seminggu setelah pemakaman, Bubu membuka buku cokelat milik Dudu. Ternyata itu b
 {m3&&cepat} ~ Aku sakit. Bubu menggenggam tanganku sepanjang jalan ke rumah sakit. Aku ingin jalannya lebih panjang.
 {m3&&!cepat} ~ Bubu pulang malam ini. Sepertinya ia tahu bahwa aku sakit. Aku pandai memasak, tetapi tidak pandai berbohong.
 {!m3} ~ Aku ingin memberi tahu Bubu bahwa aku sakit, tetapi aku tertidur sebelum ia pulang. Saat bangun, aku sudah berselimut. Jadi, ia pulang. Itu sudah cukup.
-{berjanji&&m1+m2+m3==3} ~ Ia berjanji akan pulang setiap malam. Tidak ada orang yang sanggup menepati janji sebesar itu. Bubu hampir berhasil.
+{berjanji&&m1+m2+m3==3} ~ Ia berjanji akan pulang setiap malam. Kukira tidak ada orang yang sanggup menepati janji sebesar itu. Ternyata Bubu pulang, bahkan pada malam-malam yang paling sulit.
 {berjanji&&m1+m2+m3<3} ~ Ia pernah berjanji akan pulang setiap malam. Aku tahu janji itu terlalu berat. Seharusnya aku memberitahunya bahwa aku tidak pernah marah.
 {!berjanji} ~ Ia tidak pernah berjanji akan pulang setiap malam. Karena itu, setiap kali pintu terbuka, rasanya seperti hadiah.
 Di halaman terakhir, akhirnya ada sebuah resep.
@@ -840,7 +818,6 @@ Bubu (tangis): Besok, Anda boleh mengambil jabatan saya. Malam ini, saya hanya m
 Teriakan itu tidak langsung berhenti.
 {pidato=='maaf'} Lalu seorang ibu maju. Bubu mengenalinya. Ibu itu pernah memberinya selimut di tepi air banjir. Kali ini, ia merentangkan tangan dan meminta semua orang menepi.
 {pidato!='maaf'} Seorang ibu mengintip ke dalam ambulans dan mengenali Dudu, lelaki yang memasak untuknya setelah banjir. Ia menepi, lalu orang di sebelahnya ikut menepi.
-@jika pidato=='maaf'&&beli -> a_terbuka
 Jalan itu akhirnya terbuka setelah dua puluh menit. Dudu hanya memiliki waktu lima belas menit.
 @jeda 1.5
 Dokter Laras mematikan sirene. Ambulans itu tidak perlu terburu-buru lagi.
@@ -884,7 +861,7 @@ Tidak seorang pun pernah mengaku menaruhnya.
 {paksa} Bubu (pejam): Mereka tetap membawakanmu sup, Dudu. Padahal, akulah yang melukai mereka.
 @tamat jalan
 
-== bab5_kenalan | Bab 5 | Hari Kedua Belas | Tiga hari kemudian
+== bab5_kenalan | Bab 5 | Hari Kedua Belas | Dua hari kemudian
 @latar rs-terang hujan
 @depan ranjang-rs
 @musik sedih
@@ -940,7 +917,6 @@ Dokter Laras (sedih): Demam itu merusak ingatannya, Bu. Pasien lain yang terlamb
 Dokter Laras (sedih): Beliau masih tahu cara memasak. Namun, wajah dan nama orang akan hilang setiap kali beliau tidur.
 Bubu (sedih): Kalau begitu, saya akan memperkenalkan diri lagi besok pagi.
 Dokter Laras (sedih): Besok, lusa, dan seterusnya, Bu. Seandainya obat itu diberikan paling lambat pada hari kesepuluh, ingatannya mungkin masih utuh.
-Dokter Laras (diam): Pada beberapa pasien, ingatan lama kembali sedikit demi sedikit. Pada yang lain, tidak pernah. Saya tidak dapat menjanjikan apa pun.
 {tunggu&&!bendungan} @latar banjir pagi
 {tunggu&&!bendungan} @tokoh tengah=walikota:sedih
 {tunggu&&!bendungan} Malam itu, bendungan jebol karena pintu air tidak dibuka. Enam ribu orang kehilangan rumah, dan dua puluh satu orang meninggal.
@@ -966,7 +942,6 @@ Dokter Laras (diam): Pada beberapa pasien, ingatan lama kembali sedikit demi sed
 {warga<50||(tunggu&&!bendungan)} Bubu dan Dudu pindah ke sebuah rumah kecil di tepi sungai. Bubu hanya membawa dua mangkuk dan barang-barang Dudu.
 @benda buku
 Di antara barang-barang Dudu, Bubu menemukan buku cokelat itu. Ternyata isinya bukan resep, melainkan semua makan malam mereka. Sekarang hanya Bubu yang mengingatnya.
-@jika m2&&!(tunggu&&!bendungan) -> a_halaman
 @benda -
 Setiap pagi, Dudu bangun tanpa mengenali siapa pun. Bubu menunggu sampai pukul tujuh malam, saat Dudu paling tenang, lalu memperkenalkan diri lagi.
 Dua tahun kemudian, Dudu masih memasak sup setiap sore. Ia selalu menaruh dua mangkuk di atas meja.
@@ -1096,10 +1071,12 @@ Dokter Laras (senang): Obat dari gudang Pak Senin sudah siap disuntikkan, Bu. Se
 @tokoh kiri=walikota:sedih kanan=keuangan:sedih
 Siang harinya, Pak Gembul masuk dengan wajah bingung.
 Pak Gembul (sedih): Dua puluh truk Pak Senin menunggu di kaki Hutan Hulu, Bu. Kata sopirnya, Balai Kota sudah memberi izin. Apakah Ibu mengetahuinya?
-Semua obat sudah dibagikan, jadi Pak Senin tidak dapat mengambilnya kembali. Namun, ia masih memegang kontrak itu.
-? Apa jawaban Bubu?
-* Saya yang memberi izin. Saya akan mencabutnya dan mengakui semuanya. | Hutan Hulu selamat. Bubu akan kehilangan jabatannya. -> a_pulang
-* Izinnya sedang saya periksa. Biarkan truk itu masuk dahulu. | Jabatan dan rahasia Bubu aman. Hutan Hulu akan ditebang. -> bab5_kontrak
+Semua obat sudah dibagikan, jadi Pak Senin tidak dapat mengambilnya kembali. Namun, ia masih memegang salinan kontrak itu.
+Bubu dapat mencabut izin itu hari ini juga. Ia hanya perlu mengakui semuanya.
+Namun, ia takut kehilangan semua yang baru saja diselamatkannya.
+Bubu (sedih): Izinnya sedang saya periksa. Biarkan truk itu masuk dahulu.
+Pak Gembul memandang Bubu sebentar, lalu mencatat jawaban itu di buku kasnya.
+@ke bab5_kontrak
 
 == bab5_kontrak | Bab 5 | Lereng yang Gundul | Satu tahun kemudian
 @latar makan
@@ -1129,7 +1106,7 @@ Sekar (sedih): Ini tanda tangan Ibu. Dokter Laras pernah bercerita bahwa Ibu tid
 Sekar (sedih): Besok pagi mereka akan memeriksa ruangan ini. Saya belum memberi tahu siapa pun.
 ? Apa yang Bubu lakukan?
 * Serahkan kontrak itu kepada penyelidik. | Bubu dan Pak Senin akan dipenjara. -> a_kaca
-* Bakar kontrak itu. | Tidak akan ada bukti. Para penyelidik akan mencari orang lain untuk disalahkan. -> a_salah
+* Bakar kontrak itu. | Tidak akan ada bukti di Balai Kota. Para penyelidik akan mencari orang lain untuk disalahkan. -> a_salah
 
 == a_kaca
 @tokoh kiri=walikota:sedih kanan=sekar:sedih
@@ -1221,48 +1198,6 @@ Bubu belum pernah sanggup melakukannya.
 @tokoh kiri=walikota:tangis
 Bubu menunggu sampai kedua mangkuk itu dingin. Tidak ada lagi orang yang akan menghangatkannya.
 @tamat salah
-== bab5_pesawat | Bab 5 | Sebelum Fajar | Malam yang sama
-@latar kerja-malam kelam hujan
-@depan kerja
-@musik sunyi
-@tokoh kiri=walikota:sedih
-Bubu menunggu di kantornya. Telepon di mejanya tidak berbunyi sampai pukul tiga dini hari.
-@suara telepon
-Suara di seberang terdengar gugup. Peneleponnya adalah pilot Pak Senin. Anak pilot itu berada di antrean obat, nomor 289.
-Siaran Bubu diputar ulang sampai ke Pulau Teh. Setelah menontonnya, pilot itu dan para penjaga gudang memuat seribu dosis ke dalam pesawat tanpa meminta izin kepada siapa pun.
-@latar rs-terang pagi
-@depan ranjang-rs
-@musik hangat
-@tokoh kiri=walikota:senang tengah=dudu-sakit:pejam kanan=dokter:senang
-Pesawat itu mendarat sebelum fajar. Di landasan, para pekerja Pak Senin menurunkan petinya satu per satu.
-Dokter Laras (senang): Semua obatnya sudah siap disuntikkan, Bu. Ini hari kesepuluh bagi Pak Dudu. Kita tepat waktu. Semua orang tepat waktu.
-{!tahu} Di kamar sebelah, Sekar sedang memeluk Kiki. Baru saat itulah Bubu tahu siapa pemilik dosis semalam.
-{aturan=='pejabat'&&!tahu} Sekar berhak didahulukan, tetapi ia tidak tega melewati orang-orang yang sudah mengantre sejak subuh.
-{tahu} Di kamar sebelah, Kiki sudah duduk dan meminta bubur tanpa daun bawang.
-Dudu baru membuka matanya menjelang malam.
-Dudu (diam): Aku bermimpi kamu lupa makan.
-Bubu (tangis): Aku memang lupa.
-Dudu (senang): Kalau begitu, aku harus pulang dan memasak.
-@latar balaikota siang
-@depan massa
-@tokoh tengah=walikota:senang
-Dua hari kemudian, air bendungan naik lagi. Bubu datang sendiri dan menjanjikan ganti rugi kepada para petugas yang sawahnya akan terendam. Pintu air dibuka tepat waktu.
-Pak Senin diadili karena menimbun obat saat wabah. Hutan Hulu menjadi hutan lindung, dan tidak ada lagi yang dapat menjualnya.
-{sungai=='diam'} Pada hari yang sama, Bubu mengakui bahwa ia pernah merahasiakan peringatan Pak Tirta. Ia meminta maaf kepada setiap keluarga, satu per satu.
-{sungai=='diam'} Sebagian keluarga memaafkannya. Sebagian lagi menutup pintu, dan Bubu tidak menyalahkan mereka.
-@latar makan-2200 malam
-@depan meja
-@tokoh kiri=walikota:diam kanan=dudu-rumah:senang
-Seminggu kemudian, Dudu diizinkan pulang. Hari itu, Bubu mengurus ganti rugi di bendungan dan baru tiba di rumah pada pukul sepuluh malam. Lampu ruang makan masih menyala.
-Dudu (senang): Supnya sudah kuhangatkan.
-@benda buku
-Bubu (diam): Sebenarnya, apa yang selalu kamu tulis di buku itu?
-Dudu (diam): Resep.
-Bubu (senang): Kamu tidak pandai berbohong.
-Dudu (senang): Sungguh. Ini resep makan malam bersamamu. Sampai sekarang belum selesai kutulis.
-@latar cg-peluk-2200
-Malam itu, tidak ada yang memandang jam.
-@tamat pesawat
 
 == bab5_kembali | Bab 5 | Nomor yang Dikembalikan | Hari yang sama
 @latar balaikota siang
@@ -1277,18 +1212,20 @@ Menjelang siang, Dokter Laras menelepon dan meminta Bubu segera datang ke rumah 
 Dokter Laras (diam): Pak Dudu masih bertahan, Bu. Namun, bukan itu sebabnya saya menelepon. Lihatlah ke luar jendela.
 Di halaman rumah sakit, orang-orang mengantre di depan meja pendaftaran. Mereka tidak meminta obat. Mereka mengembalikan nomor.
 @musik hangat
-Pagi itu, Sekar bercerita kepada orang-orang di antrean: semalam Bubu dapat mengambil satu dosis untuk suaminya, tetapi tidak melakukannya.
-{pidato=='maaf'} Yang paling depan adalah ibu yang pernah memberi Bubu selimut. Anaknya sembuh sendiri sebelum gilirannya tiba.
-{pidato!='maaf'} Yang paling depan adalah seorang ibu dari Kampung Bambu. Anaknya sembuh sendiri sebelum gilirannya tiba.
-Di belakangnya ada seorang bapak, lalu seorang kakek. Mereka semua sembuh tanpa obat. Nomor ibu itu berlaku untuk hari ini, dan nomor yang lain untuk hari-hari berikutnya.
+Pagi itu, Sekar bercerita kepada mereka: semalam Bubu dapat mengambil satu dosis untuk suaminya, tetapi tidak melakukannya.
+Mereka sudah mengenal Dudu. Sejak dirawat, ia sering bercerita kepada pasien lain tentang istrinya, yang tetap pulang pukul tujuh bahkan pada malam-malam tersulit.
+Jadi, mereka tahu siapa yang akan kehilangan teman makan malamnya.
+Dokter Laras mempersilakan orang yang paling depan masuk. Ia adalah ibu yang pernah memberi Bubu selimut. Rumahnya hanyut, tetapi keluarganya selamat karena kampung mereka diungsikan sebelum air datang.
+"Ibu dahulu meminta izin kami untuk memperbaiki semuanya," katanya kepada Bubu. "Hari ini, izinkan kami yang memperbaikinya."
+Anaknya sembuh sendiri sebelum gilirannya tiba, dan nomornya berlaku untuk hari ini. Di belakangnya, puluhan orang yang juga sembuh tanpa obat membawa nomor untuk hari-hari berikutnya.
 {beras} Menurut Dokter Laras, beras yang dahulu dibagikan Bubu membuat tubuh mereka cukup kuat untuk melawan demam.
 @benda kertas
-Banyak yang menulis nomornya di balik kertas kusut yang pernah mereka temukan di bawah mangkuk sup.
+Banyak di antara mereka menulis nomornya di balik kertas kusut yang pernah mereka temukan di bawah mangkuk sup.
 ~ Jangan lupa makan.
 @benda -
 Nomor itu dapat dijual dengan harga mahal, tetapi tidak seorang pun menjualnya. Mereka hanya menulis satu nama di sana: Dudu.
-{utang} Mereka sudah mendengar tentang uang Pak Senin. Kata mereka, wali kota yang dapat dibeli tidak akan membiarkan suaminya sendiri menunggu.
 {aturan=='akhir'} Kata mereka, Bubu boleh menaruh keluarganya di urutan terakhir. Warga tidak harus setuju.
+{aturan=='antre'} Kata mereka, Bubu sudah menaati antrean. Sekarang, antrean itulah yang memberi jalan.
 Bubu (tangis): Saya tidak pernah meminta ini.
 Dokter Laras (senang): Justru karena itu, Bu.
 Hari itu, empat puluh dua nomor dikembalikan. Dudu hanya memerlukan satu. Sisanya diberikan kepada pasien lain yang belum mendapat jatah.
@@ -1296,126 +1233,30 @@ Dudu mendapat obatnya pada pukul empat sore. Tiga hari kemudian, ia sudah mengel
 @latar balaikota siang
 @depan massa
 @tokoh tengah=walikota:senang
-{beli} Kapal obat dari Pulau Teh tiba pada minggu yang sama. Semua pasien yang masih menunggu tertolong.
-{!beli} Persediaan obat akhirnya habis, dan tidak semua orang tertolong. Bubu menghadiri setiap pemakaman.
+Kas kota tidak cukup untuk membeli obat tambahan. Jadi, warga mengumpulkan uang mereka sendiri. Kapal dari Pulau Teh tiba seminggu kemudian, dan semua pasien yang masih menunggu tertolong.
+Tidak ada yang meragukan ke mana uang itu pergi. Mereka tahu bahwa Bubu pernah menolak uang Pak Senin.
 Bubu menetapkan Hutan Hulu sebagai hutan lindung, dan Pak Senin diadili karena menimbun obat saat wabah.
-{sungai=='diam'} Bubu juga mengakui bahwa ia pernah merahasiakan peringatan Pak Tirta. Ia meminta maaf kepada setiap keluarga, satu per satu.
-{sungai=='diam'} Sebagian keluarga memaafkannya. Sebagian lagi menutup pintu, dan Bubu tidak menyalahkan mereka.
-Dahulu Balai Kota ingkar janji kepada para petugas bendungan yang sawahnya terendam. Bubu membayar ganti rugi mereka. Ketika air naik lagi, mereka langsung membuka pintu air.
-{tirta} @latar cg-meja
-{!tirta} @latar cg-meja-tirta
-{tirta} Sebulan kemudian, kedua belas kursi di meja makan rumah dinas terisi untuk pertama kalinya.
-{!tirta} Sebulan kemudian, sebelas kursi di meja makan rumah dinas terisi. Kursi kedua belas disimpan untuk Pak Tirta, dengan capingnya di sandaran.
+Setiap kali pintu air bendungan dibuka, sawah para petugasnya terendam. Dahulu Balai Kota tidak pernah membayar ganti rugi yang dijanjikan.
+Bubu mulai mencicilnya dari kas yang tersisa. Jadi, ketika air naik lagi, para petugas langsung membuka pintu air.
+@latar cg-meja
+Sebulan kemudian, kedua belas kursi di meja makan rumah dinas terisi untuk pertama kalinya.
 Kiki: Paman Dudu, sekarang tidak ada lagi kursi yang jauh!
 Dudu: Tidak ada lagi. Sekarang masalahnya adalah wortel. Aku hanya membeli untuk sepuluh orang.
-@latar makan-2130 malam
+@latar makan-2200 malam
 @depan meja
-@tokoh kiri=bubu-rumah:senang kanan=dudu-rumah:senang
+@tokoh kiri=bubu-rumah:diam kanan=dudu-rumah:senang
 Setelah semua tamu pulang, Dudu menyerahkan buku cokelatnya kepada Bubu. Isinya bukan resep, melainkan semua makan malam mereka.
 @benda buku
-~ Hari ini, meja kami penuh. Bubu meminta tambah. Besok kami hanya berdua lagi, dan aku tidak sabar menunggunya.
+~ Hari pertama di rumah dinas, Bubu pulang. Malam hujan, Bubu pulang. Malam ketika aku sakit, Bubu pulang.
+{berjanji} ~ Ia berjanji akan pulang setiap malam. Kukira tidak ada orang yang sanggup menepati janji sebesar itu.
+{!berjanji} ~ Ia tidak pernah berani berjanji. Ia hanya selalu pulang.
+~ Hari ini, meja kami penuh. Besok kami hanya berdua lagi, dan aku tidak sabar menunggunya.
+@benda -
+@tokoh kiri=bubu-rumah:tangis kanan=dudu-rumah:senang
+Bubu (tangis): Halaman terakhirnya masih kosong.
+Dudu (senang): Itu untuk besok. Supnya akan kuhangatkan.
+@latar cg-peluk-2200
+Malam itu, tidak ada yang memandang jam.
 @tamat kursi12
-
-== a_pulang
-@latar balaikota sore
-@depan massa
-@musik sunyi
-@tokoh tengah=walikota:sedih
-Sore itu, Bubu berdiri di depan warga tanpa naskah.
-Bubu (sedih): Semalam saya menukar Hutan Hulu dengan obat. Siang ini saya mencabut izin itu. Hutan itu milik Anda, dan saya tidak berhak menjualnya.
-Bubu (sedih): Saya juga tidak berhak menyembunyikannya. Mulai hari ini, saya tidak pantas lagi memimpin kota ini.
-{sungai=='diam'} Bubu juga mengakui peringatan Pak Tirta yang dahulu ia rahasiakan. Tidak ada lagi yang ia simpan.
-Dua puluh truk itu pulang dengan bak kosong. Pak Senin ditangkap malam itu juga karena menimbun obat dan memeras wali kota.
-Dua hari kemudian, air bendungan naik lagi. Bubu bukan lagi wali kota, tetapi ia tetap datang dan meminta para petugas membuka pintu air. Mereka membukanya.
-@latar rs malam
-@depan ranjang-rs
-@musik hangat
-@tokoh kiri=bubu-rumah:sedih tengah=dudu-sakit:diam
-Dudu (diam): Jadi, kamu kehilangan pekerjaanmu karena aku.
-Bubu (sedih): Aku kehilangannya karena diriku sendiri. Kamu marah?
-Dudu (diam): Sedikit. Seharusnya kamu bertanya kepadaku dahulu.
-Dudu (senang): Namun, ada kabar baik. Sekarang kamu tidak punya alasan untuk pulang terlambat.
-@latar kampung sore
-@depan gerobak
-@tokoh kiri=bubu-lama:senang kanan=dudu:senang
-Hakim tidak memenjarakan Bubu karena tidak sebatang pohon pun sempat ditebang. Ia dihukum bekerja untuk warga selama satu tahun.
-Bubu menjalani hukumannya di dapur umum Kampung Bambu. Setelah selesai, ia tidak pergi ke mana-mana.
-Mereka membeli kembali gerobak lama mereka. Bubu masih memberi terlalu banyak garam, dan Dudu masih menulis lelucon buruk di bawah setiap mangkuk.
-Setiap hari Minggu, Sekar dan Kiki datang dari pusat kota. Kiki selalu meminta wortel lebih banyak.
-Bubu (diam): Kamu masih menulis di buku cokelat itu?
-@benda buku
-~ Hari ini Bubu pulang pukul tujuh. Kemarin juga. Sepertinya besok juga.
-@latar cg-sungai malam
-Ketika malam turun, mereka menutup gerobak dan duduk di tepi sungai. Sisa supnya tepat dua mangkuk.
-Dudu: Hari ini kita beruntung lagi.
-Bubu: Kamu menyisihkannya sebelum kita mulai berjualan, bukan?
-Dudu: Tentu saja.
-@tamat pulang
-
-== a_terbuka
-Warga mendengarkan ibu itu. Jalan terbuka dalam empat menit.
-Sepanjang jalan ke rumah sakit, orang-orang berdiri di tepi dan menyalakan lampu senter supaya ambulans itu tidak perlu melambat.
-@latar rs kelam hujan
-@depan ranjang-rs
-@musik sunyi
-@tokoh kiri=walikota:sedih tengah=dudu-sakit:pejam
-Alat bantu napas mempertahankan nyawa Dudu selama empat hari. Bubu menepati janjinya dan mengundurkan diri, lalu tidak pernah meninggalkan kamar itu.
-@latar rs-terang pagi
-@depan ranjang-rs
-@musik hangat
-@tokoh kiri=bubu-rumah:senang tengah=dudu-sakit:diam kanan=dokter:diam
-Pada hari kelima, kapal obat yang dahulu dipesan Bubu akhirnya tiba. Dudu pun mendapat obatnya.
-Dokter Laras (diam): Beliau selamat, Bu. Namun, demam itu telanjur merusak indra perasanya. Beliau tidak akan dapat mencicipi makanan lagi.
-Dudu (diam): Jadi, aku tidak akan tahu jika supmu terlalu asin?
-Bubu (tangis): Tidak akan pernah.
-Dudu (senang): Syukurlah.
-@latar balaikota siang
-@depan massa
-@tokoh tengah=bubu-rumah:diam
-Sebelum mengundurkan diri, Bubu menetapkan Hutan Hulu sebagai hutan lindung. Itulah keputusan terakhirnya sebagai wali kota. Pak Senin diadili karena menimbun obat saat wabah.
-{sungai=='diam'} Bubu juga meminta maaf kepada keluarga korban banjir, satu per satu, karena pernah merahasiakan peringatan Pak Tirta.
-@latar kampung sore
-@depan gerobak
-@tokoh kiri=bubu-lama:senang kanan=dudu:senang
-Setahun kemudian, mereka berjualan sup lagi di Kampung Bambu. Dudu memasak, dan Bubu bertugas mencicipi.
-Dudu (senang): Bagaimana rasanya?
-Bubu (senang): Terlalu asin.
-Dudu (senang): Bagus. Berarti rasanya sama dengan buatanmu.
-Pelanggan pertama mereka setiap pagi adalah ibu yang dahulu merentangkan tangannya di tengah jalan. Ia tidak pernah diizinkan membayar.
-@benda buku
-Pada malam hari, Dudu masih menulis di buku cokelatnya. Bubu akhirnya boleh membacanya.
-~ Aku tidak dapat mengecap sup lagi. Jadi, sekarang aku mencatat wajah Bubu ketika mencicipinya. Ternyata itu lebih enak.
-@tamat terbuka
-
-== a_halaman
-@benda -
-@tokoh kiri=bubu-rumah:diam kanan=dudu-rumah:diam
-Sejak malam itu, Bubu membacakan satu halaman setiap pukul tujuh. Yang paling sering ia baca adalah halaman tentang malam hujan itu.
-Dudu selalu mendengarkan dengan sopan, seperti mendengarkan cerita orang lain.
-Delapan belas bulan berlalu. Buku itu sudah selesai dibacakan, lalu diulang dari awal.
-@benda buku
-~ Malam hujan. Bubu pulang, lalu listrik padam. Malam ini aku tidak takut.
-@benda -
-Dudu (diam): Lalu aku menggeser kursiku lebih dekat.
-@jeda 1.5
-Bubu berhenti membaca. Kalimat itu tidak ada di dalam buku.
-Bubu (sedih): Apa yang kamu katakan?
-Dudu (diam): Lilinnya hampir habis. Kamu menghitung atap rumah, tetapi kamu tidak mau mengaku.
-Bubu (tangis): Siapa namaku?
-Dudu (senang): Bubu. Supnya sudah dingin. Sini, kuhangatkan.
-{warga<50} @latar cg-peluk-kecil
-{warga>=50} @latar cg-peluk
-@jeda 1
-Tidak semua ingatan Dudu kembali. Ia tetap tidak ingat pelantikan itu, begitu pula nama jalan di depan rumah mereka.
-Namun, sejak malam itu, setiap pagi ia tahu siapa yang tidur di sebelahnya.
-{warga<50||(tunggu&&!bendungan)} @latar makan-kecil
-{!(warga<50||(tunggu&&!bendungan))} @latar makan
-@depan meja
-@tokoh kiri=bubu-rumah:senang kanan=dudu-rumah:senang
-Buku cokelat itu sudah penuh. Dudu membeli buku yang baru, dan menulis halaman pertamanya malam itu juga.
-@benda buku
-~ Hari pertama. Bubu pulang tepat pukul tujuh. Besok pagi, aku masih akan mengingatnya.
-@tamat halaman
-
 `;
 if (typeof module !== 'undefined') module.exports = { AKHIR, JEJAK, ORANG, NASKAH };

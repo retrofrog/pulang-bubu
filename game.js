@@ -1,7 +1,7 @@
 /* Tampilan, simpanan, dan tombol. Aturan cerita ada di mesin.js, dan semua teks cerita ada di naskah.js. */
 const $ = s => document.querySelector(s), C = baca(NASKAH), G = n => `gambar/${n}.webp?v=${VERSI}`;  // VERSI diisi oleh alat/versi.js
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'kerja-malam', 'makan-kecil', 'kamar-terang', 'rs-terang', 'makan-2130', 'makan-2200', 'makan-2230', 'makan-2315', 'penjara', 'cg-genggam', 'cg-peluk', 'cg-peluk-2200', 'cg-peluk-kecil', 'cg-meja', 'cg-meja-tirta']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
+const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'kerja-malam', 'makan-kecil', 'kamar-terang', 'rs-terang', 'makan-2130', 'makan-2200', 'makan-2230', 'makan-2315', 'penjara', 'cg-genggam', 'cg-peluk-2200', 'cg-meja']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
 const TOKOH = { Bubu: /^(walikota|bubu)/, Dudu: /^dudu/, Sekar: /^sekar/, Kiki: /^kiki/, 'Dokter Laras': /^dokter/, 'Pak Tirta': /^kakek/, 'Pak Gembul': /^keuangan/, 'Pak Senin': /^senin/ };
 // lebar dan jarak bawah benda depan, dihitung terhadap tinggi tokoh
 const DEPAN = { meja: [2.5, -.3], 'meja-dingin': [2.5, -.3], kerja: [2.35, -.22], ranjang: [1.5, -.21], 'ranjang-rs': [1.5, -.21], kaca: [3.56, -.24], gerobak: [1.9, -.34], massa: [3.3, -.52] };
@@ -24,7 +24,7 @@ let S = KOSONG; try { S = { ...KOSONG, ...JSON.parse((localStorage.getItem(KUNCI
 let tersimpan = true;
 const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); tersimpan = true; } catch { tersimpan = false; } };
 const SIDIK = C.op.length + ':' + NASKAH.length;  // simpanan dari naskah versi lain tidak dapat dilanjutkan di tengah bab
-if (S.sidik !== SIDIK) { if (S.main) { const b = S.bab[S.main.bab]; S.main = b ? { p: C.label[S.main.bab], v: { ...AWAL, ...b }, a: {}, bab: S.main.bab, riwayat: [] } : null; } S.baca = {}; } S.sidik = SIDIK;  // nomor baris berubah, jadi tanda sudah dibaca ikut dikosongkan
+if (S.sidik !== SIDIK) { if (S.main) { const id = S.main.bab.startsWith('bab5') ? 'bab4' : S.main.bab, b = S.bab[id]; S.main = b && id in C.label ? { p: C.label[id], v: { ...AWAL, ...b }, a: {}, bab: id, riwayat: [] } : null; } S.baca = {}; } S.sidik = SIDIK;  // nomor baris berubah, jadi tanda sudah dibaca ikut dikosongkan
 
 let jedaPilih = 450;  // pilihan belum dapat ditekan selama waktu ini, supaya ketukan untuk melanjutkan tidak memilih
 if (!S.suasana && Object.keys(S.akhir).length) S.suasana = 'sedih';  // simpanan lama hanya berisi akhir yang sedih
@@ -139,13 +139,16 @@ const dapatDibaca = id => {
   const v = { ...AWAL, ...k.v };
   for (let p = C.label[k.ke]; ; p++) { p = maju(C, p, v, () => { }); const o = C.op[p]; if (o.t === 'tamat') return o.a === id; if (o.t === 'pilih') return false; }
 };
+// Akhir dari naskah lama dibuang. Akhir sejati yang dahulu ditemukan lewat jalan yang lebih mudah harus ditemukan lagi.
+for (const id in S.akhir) if (!(id in AKHIR) || AKHIR[id].bahagia && !dapatDibaca(id)) delete S.akhir[id];
+if (S.suasana === 'bahagia' && !Object.keys(S.akhir).some(id => AKHIR[id].bahagia)) S.suasana = Object.keys(S.akhir).length ? 'sedih' : '';
 const bacaAkhir = id => { const k = structuredClone(S.akhir[id]); mulai({ p: C.label[k.ke], v: { ...AWAL, ...k.v }, a: k.a, bab: k.bab, riwayat: [], ulang: true }); };
 const BAB = C.op.filter(o => o.t === 'bab');
 
 // ---------- layar tamat dan judul ----------
 function tamat(id) {
   const v = M.v, A = AKHIR[id], lama = S.akhir[id], ulang = M.ulang; clearTimeout(tunggu); if (!ulang) { S.akhir[id] = M.akhir || 1; S.main = null; } simpan(); if (!ulang) { S.suasana = A.bahagia ? 'bahagia' : 'sedih'; simpan(); } $('#tamat').classList.toggle('bahagia', !!A.bahagia); Suara.main(A.bahagia ? 'bab' : 'tamat'); Suara.hujan(false); const n = Object.keys(S.akhir).length, semua = Object.keys(AKHIR).length, babAkhir = M.bab; buka('tamat');
-  $('#tamat main').innerHTML = `<div class="label">${A.bahagia ? 'Akhir bahagia' : 'Akhir sedih'} &middot; Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai({ ...A.adegan, ...(id === 'kursi12' && !v.tirta ? { latar: 'cg-meja-tirta' } : ['kenalan', 'halaman'].includes(id) && (v.warga < 50 || v.tunggu && !v.bendungan) ? { latar: 'makan-kecil' } : {}) })}<h2 tabindex="-1">${esc(A.nama)}</h2>
+  $('#tamat main').innerHTML = `<div class="label">${A.bahagia ? 'Akhir sejati' : 'Akhir sedih'} &middot; Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai({ ...A.adegan, ...(id === 'kenalan' && (v.warga < 50 || v.tunggu && !v.bendungan) ? { latar: 'makan-kecil' } : {}) })}<h2 tabindex="-1">${esc(A.nama)}</h2>
     <p>${esc(A.sebab)}</p><p>${v.janji ? `Pada malam-malam yang paling sulit, Bubu pulang untuk makan malam ${v.janji} kali.` : 'Pada malam-malam yang paling sulit, Bubu tidak pernah sempat pulang untuk makan malam.'} ${n < semua ? `Masih ada ${semua - n} akhir cerita yang belum kamu temukan.` : 'Kamu sudah menemukan semua akhir cerita. Terima kasih sudah menemani Bubu dan Dudu.'}</p>
     <div class="jejak"><b>Keputusan yang membawamu ke sini</b><ul>${JEJAK.filter(([s]) => benar(s, v)).map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="baris"><button class="tombol utama" id="k-ulang" ${ulang ? 'hidden' : ''}>Ulangi Bab ${babAkhir.startsWith('bab5') ? 4 : babAkhir.slice(3)}</button><button class="tombol" id="k-galeri">Akhir Cerita</button><button class="tombol" id="k-judul">Layar Judul</button></div>`;
@@ -166,7 +169,7 @@ function jendela(nama, isi) { Suara.mulai(); const d = $('#jendela'); d.querySel
 const tutup = () => $('#jendela').close(); $('#tutup').onclick = tutup; $('#jendela').onclick = e => { if (e.target === $('#jendela')) tutup(); };
 function galeri() {
   const n = Object.keys(S.akhir).length;
-  jendela('Akhir Cerita', `<p>${n ? 'Petunjuk pada kartu yang masih terkunci membantumu menemukan akhir cerita lainnya.' : 'Cerita ini memiliki dua belas akhir: tujuh yang sedih dan lima yang bahagia. Pilihanmu menentukan akhir yang kamu temukan.'}</p><div class="galeri">${Object.entries(AKHIR).map(([id, a], i) => S.akhir[id] ? `<div class="kartu${a.bahagia ? ' bahagia' : ''}">${bingkai(a.adegan)}<b>${esc(a.nama)}</b>${dapatDibaca(id) ? `<button class="bulat" data-baca="${id}">Baca Lagi</button>` : '<span>Sudah ditemukan</span>'}</div>` : `<div class="kartu belum"><img alt="" src="${G('b-gembok')}"><b>${a.bahagia ? 'Akhir bahagia' : 'Akhir sedih'}</b><span>${n ? esc(a.petunjuk) : 'Belum ditemukan'}</span></div>`).join('')}</div>`);
+  jendela('Akhir Cerita', `<p>${n ? 'Petunjuk pada kartu yang masih terkunci membantumu menemukan akhir cerita lainnya.' : 'Cerita ini memiliki delapan akhir: tujuh yang sedih dan satu akhir sejati yang bahagia. Pilihanmu menentukan akhir yang kamu temukan.'}</p><div class="galeri">${Object.entries(AKHIR).map(([id, a], i) => S.akhir[id] ? `<div class="kartu${a.bahagia ? ' bahagia' : ''}">${bingkai(a.adegan)}<b>${esc(a.nama)}</b>${dapatDibaca(id) ? `<button class="bulat" data-baca="${id}">Baca Lagi</button>` : '<span>Sudah ditemukan</span>'}</div>` : `<div class="kartu belum"><img alt="" src="${G('b-gembok')}"><b>${a.bahagia ? 'Akhir sejati' : 'Akhir sedih'}</b><span>${n ? esc(a.petunjuk) : 'Belum ditemukan'}</span></div>`).join('')}</div>`);
   for (const b of document.querySelectorAll('[data-baca]')) b.onclick = () => { tutup(); bacaAkhir(b.dataset.baca); };
 }
 function pilihBab() {
