@@ -4,7 +4,7 @@
 
 [![Layar judul: klik untuk bermain](gambar/sampul.jpg)](https://retrofrog.github.io/pulang-bubu/)
 
-Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Cerita ini memiliki tujuh ending dan satu True Ending. True Ending hanya terbuka jika hampir semua keputusan Bubu tepat.
+Game cerita dengan pilihan. Bubu si panda terpilih menjadi Wali Kota Bening. Setiap malam, Dudu, suaminya, menunggu di rumah dengan dua mangkuk sup. Setiap pilihan dapat mengubah jalan cerita dan ending yang kamu temukan.
 
 Buka tautan di atas, atau buka `index.html` di browser. Game ini tidak perlu dipasang dan dapat dimainkan di komputer maupun ponsel.
 

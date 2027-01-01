@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#3b1f3f">
 <title>Pulang, Bubu</title>
-<meta name="description" content="Game cerita dengan pilihan dan tujuh ending dan satu True Ending. Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
+<meta name="description" content="Game cerita dengan pilihan yang menentukan jalan ceritanya. Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
 <meta property="og:title" content="Pulang, Bubu">
 <meta property="og:description" content="Satu kota membutuhkan Bubu. Di rumah, Dudu menunggu dengan dua mangkuk sup.">
 <meta property="og:type" content="website">
@@ -184,7 +184,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = '93485eb1b6';
+const VERSI = 'f8443247c2';
 // Menanyakan versi di server saat halaman dibuka dan saat pemain kembali ke tab ini.
 // Di layar judul, halaman langsung dimuat ulang. Di tengah cerita, pembaruan menunggu sampai pemain kembali ke layar judul.
 let versiBaru = '', terakhirCek = 0, sudahMulai = false;
@@ -197,6 +197,6 @@ cekVersi();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekVersi(); });
 addEventListener('pageshow', e => { if (e.persisted) cekVersi(); });
 </script>
-<script src="mesin.js?v=93485eb1b6"></script><script src="naskah.js?v=93485eb1b6"></script><script src="suara.js?v=93485eb1b6"></script><script src="game.js?v=93485eb1b6"></script>
+<script src="mesin.js?v=f8443247c2"></script><script src="naskah.js?v=f8443247c2"></script><script src="suara.js?v=f8443247c2"></script><script src="game.js?v=f8443247c2"></script>
 </body>
 </html>
