@@ -1,13 +1,17 @@
 /* Tampilan, simpanan, dan tombol. Aturan cerita ada di mesin.js, dan semua teks cerita ada di naskah.js. */
 const $ = s => document.querySelector(s), C = baca(NASKAH), G = n => `gambar/${n}.webp?v=${VERSI}`;  // VERSI diisi oleh alat/versi.js
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'penjara', 'cg-genggam', 'cg-peluk', 'cg-meja', 'cg-meja-tirta']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
+const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'kerja-malam', 'makan-kecil', 'kamar-terang', 'rs-terang', 'makan-2130', 'makan-2200', 'makan-2230', 'makan-2315', 'penjara', 'cg-genggam', 'cg-peluk', 'cg-peluk-2200', 'cg-peluk-kecil', 'cg-meja', 'cg-meja-tirta']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
 const TOKOH = { Bubu: /^(walikota|bubu)/, Dudu: /^dudu/, Sekar: /^sekar/, Kiki: /^kiki/, 'Dokter Laras': /^dokter/, 'Pak Tirta': /^kakek/, 'Pak Gembul': /^keuangan/, 'Pak Senin': /^senin/ };
 // lebar dan jarak bawah benda depan, dihitung terhadap tinggi tokoh
 const DEPAN = { meja: [2.5, -.3], 'meja-dingin': [2.5, -.3], kerja: [2.35, -.22], ranjang: [1.5, -.21], 'ranjang-rs': [1.5, -.21], kaca: [3.56, -.24], gerobak: [1.9, -.34], massa: [3.3, -.52] };
 
 const KECIL = { kiki: .8 };  // Kiki masih anak-anak
-const posisi = (a, k) => a.latar === 'bukit' ? 80 : a.depan === 'gerobak' ? 50 + (LETAK[k] - 50) * .5 : LETAK[k];
+const posisi = (a, k) => {
+  if (a.latar === 'bukit') return 80; if (a.depan === 'gerobak') return 50 + (LETAK[k] - 50) * .5;
+  const ada = Object.keys(a.tokoh || {}), berdua = ada.length === 2 && ada.includes('tengah') && innerWidth < innerHeight;  // di layar tegak, tokoh di tengah digeser supaya tidak menutupi temannya
+  return berdua ? (ada.includes('kiri') ? { kiri: 24, tengah: 66 } : { tengah: 34, kanan: 76 })[k] : LETAK[k];
+};
 /* Gambar adegan dalam bingkai, untuk layar akhir dan daftar akhir cerita */
 function bingkai(a) {
   const d = DEPAN[a.depan] || [0, 0], t = 78, w = a.depan === 'massa' ? 195 : d[0] * t;
@@ -47,7 +51,7 @@ function gambarPanggung(a, pudar) {
   const nomor = ++giliran, pasang = () => {
     P.classList.remove('ganti'); depanKini = a.depan;
     const w = (a.waktu || 'siang').split(' '), basah = w.includes('hujan'), luar = !DALAM.has(a.latar);
-    P.className = w.join(' ') + (a.benda ? ' berbenda' : ''); $('#latar').style.backgroundImage = a.latar ? `url(${G('s-' + a.latar)})` : ''; $('#latar').style.backgroundPositionX = a.latar === 'bukit' ? '68%' : ''; $('#latar').classList.toggle('geser', a.latar.startsWith('cg-meja'));
+    P.className = w.join(' ') + (a.benda ? ' berbenda' : ''); $('#latar').style.backgroundImage = a.latar ? `url(${G('s-' + a.latar)})` : ''; $('#latar').style.backgroundPositionX = a.latar === 'bukit' ? '68%' : ''; $('#latar').classList.toggle('geser', (a.latar || '').startsWith('cg-meja'));
     const c = $('#hujan'); c.dataset.ya = basah && luar ? '1' : ''; if (!hujanJalan) rintik(); if (!c.dataset.ya) ctx.clearRect(0, 0, c.width, c.height); Suara.hujan(basah);
     $('#tokoh').innerHTML = Object.entries(a.tokoh || {}).map(([k, [n, r]]) => `<img alt="" data-n="${n}" data-r="${r}" style="--k:${KECIL[n] || 1};left:${posisi(a, k)}%" src="${G(n + '-' + r)}">`).join('');
     $('#depan').innerHTML = a.depan ? `<img alt="" src="${G('f-' + a.depan)}">` : ''; benda(a.benda); ukuran();
@@ -114,11 +118,12 @@ function lewati() {  // maju sampai pilihan, bab baru, atau teks yang belum pern
 const memilih = ya => { if (document.body.classList.toggle('memilih', ya) !== memilih.kini) { memilih.kini = ya; ukuran(); } };
 function tampilPilihan(o) {
   clearInterval(ketik); clearTimeout(tunggu); siap = false; document.body.classList.remove('bersurat'); $('#siapa').hidden = true; const T = $('#teks'), dibuka = performance.now(); T.style.fontSize = ''; T.className = 'narasi'; T.textContent = o.teks; $('#suara-teks').textContent = o.teks; $('#lanjut').className = ''; $('#t-lewati').hidden = true;
-  const K = $('#pilihan'); K.hidden = false; K.scrollTop = 0; memilih(true); K.innerHTML = ''; K.setAttribute('aria-label', o.teks); K.focus({ preventScroll: true });
+  const K = $('#pilihan'); K.hidden = false; K.scrollTop = 0; memilih(true); K.innerHTML = ''; K.classList.remove('rapat'); K.setAttribute('aria-label', o.teks); K.focus({ preventScroll: true });
   TAMPAK(o, M.v).forEach((x, i) => {
     const b = document.createElement('button'), bisa = !x.syarat || benar(x.syarat, M.v); b.className = 'opsi'; b.style.animationDelay = i * .07 + 's'; b.disabled = !bisa; b.innerHTML = `<b>${esc(x.teks)}</b><span>${esc(bisa ? x.info : x.alasan)}</span>`;
     b.onclick = () => { if (terkunci || performance.now() - dibuka < jedaPilih) return; Suara.main('pilih'); K.hidden = true; catat('pilih', '', o.teks + ' ' + x.teks); M.p = C.label[x.ke]; M.akhir = { ke: x.ke, v: { ...M.v }, a: structuredClone(M.a), bab: M.bab }; memilih(false); $('#lanjut').focus({ preventScroll: true }); jalan(); }; K.append(b);
   });
+  if (K.scrollHeight > K.clientHeight) K.classList.add('rapat');  // supaya semua pilihan terlihat tanpa digulir
 }
 function layarBab(o) {
   clearInterval(ketik); const b = $('#bab'); b.hidden = false; b.querySelector('b').textContent = o.bab; b.querySelector('h2').textContent = o.judul; b.querySelector('p').textContent = o.waktu; Suara.main('bab'); let sudah = false;
@@ -140,7 +145,7 @@ const BAB = C.op.filter(o => o.t === 'bab');
 // ---------- layar tamat dan judul ----------
 function tamat(id) {
   const v = M.v, A = AKHIR[id], lama = S.akhir[id], ulang = M.ulang; clearTimeout(tunggu); if (!ulang) { S.akhir[id] = M.akhir || 1; S.main = null; } simpan(); if (!ulang) { S.suasana = A.bahagia ? 'bahagia' : 'sedih'; simpan(); } $('#tamat').classList.toggle('bahagia', !!A.bahagia); Suara.main(A.bahagia ? 'bab' : 'tamat'); Suara.hujan(false); const n = Object.keys(S.akhir).length, semua = Object.keys(AKHIR).length, babAkhir = M.bab; buka('tamat');
-  $('#tamat main').innerHTML = `<div class="label">${A.bahagia ? 'Akhir bahagia' : 'Akhir sedih'} &middot; Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai(id === 'kursi12' && !v.tirta ? { ...A.adegan, latar: 'cg-meja-tirta' } : A.adegan)}<h2 tabindex="-1">${esc(A.nama)}</h2>
+  $('#tamat main').innerHTML = `<div class="label">${A.bahagia ? 'Akhir bahagia' : 'Akhir sedih'} &middot; Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai({ ...A.adegan, ...(id === 'kursi12' && !v.tirta ? { latar: 'cg-meja-tirta' } : ['kenalan', 'halaman'].includes(id) && (v.warga < 50 || v.tunggu && !v.bendungan) ? { latar: 'makan-kecil' } : {}) })}<h2 tabindex="-1">${esc(A.nama)}</h2>
     <p>${esc(A.sebab)}</p><p>${v.janji ? `Pada malam-malam yang paling sulit, Bubu pulang untuk makan malam ${v.janji} kali.` : 'Pada malam-malam yang paling sulit, Bubu tidak pernah sempat pulang untuk makan malam.'} ${n < semua ? `Masih ada ${semua - n} akhir cerita yang belum kamu temukan.` : 'Kamu sudah menemukan semua akhir cerita. Terima kasih sudah menemani Bubu dan Dudu.'}</p>
     <div class="jejak"><b>Keputusan yang membawamu ke sini</b><ul>${JEJAK.filter(([s]) => benar(s, v)).map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="baris"><button class="tombol utama" id="k-ulang" ${ulang ? 'hidden' : ''}>Ulangi Bab ${babAkhir.startsWith('bab5') ? 4 : babAkhir.slice(3)}</button><button class="tombol" id="k-galeri">Akhir Cerita</button><button class="tombol" id="k-judul">Layar Judul</button></div>`;

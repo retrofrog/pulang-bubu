@@ -110,8 +110,8 @@ def cg_payung(p):  # pemakaman: Kiki memayungi Bubu
     P['armL'].rotation_euler = (-.3, 2.5, 0)
     tube(KAYU3, p, [(.72, -2.0, 1.2), (.25, -1.6, 5.0)], .06); u = empty('u', p, (.2, -1.5, 4.45)); u.rotation_euler = (0, -.07, 0)
     lathe(MERAH, u, [(0, 1.35), (.9, 1.2), (1.9, .75), (2.55, .05), (2.5, 0), (1.8, .55), (0, .9)], sy=.6); [lathe(KRIM, u, [(0, .0), (.42, .02), (.3, .16), (0, .2)], loc=(x, -1.2 + abs(x) * .32, .02 + .06 * abs(x)), sy=.3, line=.02) for x in (-1.5, 0, 1.5)]; ball(EMAS, u, (0, 0, 1.45), .12, line=.02)
-def cg_peluk(p):  # Bubu dan Dudu berpelukan
-    s_makan(p); orang(p, 'bubu-rumah', -1.5, -1.5, .1, 2.1, 34, anim='hug', ph=.3, miring=.1); orang(p, 'dudu-rumah', 1.45, -1.7, .1, 2.1, -34, anim='hug', ph=.3, miring=-.1)
+def cg_peluk(p, pukul=7.0, kecil=False):  # Bubu dan Dudu berpelukan
+    s_makan_kecil(p) if kecil else s_makan(p, pukul); orang(p, 'bubu-rumah', -1.5, -1.5, .1, 2.1, 34, anim='hug', ph=.3, miring=.1); orang(p, 'dudu-rumah', 1.45, -1.7, .1, 2.1, -34, anim='hug', ph=.3, miring=-.1)
 def cg_meja(tirta):  # meja untuk dua belas orang akhirnya penuh
     def f(p):
         s_makan(p); k = 1.12
@@ -158,23 +158,30 @@ def s_dinas(p):  # rumah dinas: rumah dua lantai dengan pendopo dan gerbang yang
         box(KRIM, p, (e * 5.1, -.2, .25), (5.9, .3, .5), r=.04); [box(KRIM, p, (e * (2.5 + i * .62), -.2, .75), (.14, .12, .8), r=.04, line=.02) for i in range(9)]; box(KRIM, p, (e * 5.1, -.2, 1.0), (5.9, .1, .12), r=.03, line=.02)
     for x in (-5.6, 5.7): di(pohon, p, x, 1.6, 1.15)
     for x in (-3.4, 3.4): di(semak, p, x, .9, .7)
-def s_kerja(p):
+def s_kerja(p, malam=False):
     ruang(p, '#f3dcc0', '#c58a5c', '#8f5f45', '#a86b3e'); lathe('#3f6f8f', p, [(0, .02), (4.6, .02), (4.7, 0)], loc=(0, -.6, .02), sy=.4, line=.02); lathe(KRIM, p, [(4.1, .04), (4.3, .04)], loc=(0, -.6, .02), sy=.4, line=0)
-    jendela_besar(p, 0, 3.7, 3.4, 2.7, '#bfe3f5', MERAH)
+    jendela_besar(p, 0, 3.7, 3.4, 2.7, '#33406e' if malam else '#bfe3f5', MERAH)
+    if malam: ball('#fff0b8', p, (.95, 1.2, 4.35), (.26, .03, .26), line=0); [ball(PUTIH, p, (x, 1.2, z), .035, line=0) for x, z in ((-1.2, 4.5), (-.3, 4.1), (-.9, 3.1), (.4, 3.0))]
     bendera(p, -2.75); bendera(p, 2.5)
     for x0 in (-5.2, 5.3):
         box(KAYU2, p, (x0, 1.0, 2.3), (2.4, .7, 4.6), r=.05)
         for k in range(4):
             box(KAYU3, p, (x0, .68, .75 + k * 1.05), (2.1, .1, .86), r=.02, line=0)
             for i in range(7): box([MERAH, HIJAU, KUNING, BIRU, '#8c6cc8', KRIM][(i * 2 + k) % 6], p, (x0 - .84 + i * .28, .6, .68 + k * 1.05 + (i % 3) * .03), (.22, .14, .66 + (i % 3) * .06), r=.02, line=.014)
-def s_makan(p):
+def s_makan(p, pukul=7.0):
     ruang(p, '#f4cfa8', '#b9744f', '#7d4c3a', '#8f5238'); jendela_besar(p, -3.9, 3.6, 2.2, 2.4, '#33406e', '#c93a55', KAYU2); ball('#fff0b8', p, (-3.5, 1.2, 4.2), (.24, .03, .24), line=0); [ball(PUTIH, p, (x, 1.2, z), .035, line=0) for x, z in ((-4.5, 4.3), (-4.2, 3.2), (-3.2, 3.1), (-4.7, 3.4))]
     o = empty('jam', p, (0, 1.3, 4.35)); ball(KAYU2, o, (0, 0, 0), (.85, .12, .85)); ball(KRIM, o, (0, -.06, 0), (.7, .1, .7), line=.02)
     for i in range(12): a = i / 12 * H.TAU; ball(GELAP, o, (math.sin(a) * .56, -.15, math.cos(a) * .56), .05 if i % 3 == 0 else .028, line=0)
-    a = 7 / 12 * H.TAU; tube(GELAP, o, [(0, -.18, 0), (math.sin(a) * .34, -.18, math.cos(a) * .34)], .045, line=0); tube(MERAH2, o, [(0, -.19, 0), (0, -.19, .5)], .03, line=0); ball(EMAS, o, (0, -.2, 0), .06, line=0)
+    a, m = pukul / 12 * H.TAU, pukul % 1 * H.TAU; tube(GELAP, o, [(0, -.18, 0), (math.sin(a) * .34, -.18, math.cos(a) * .34)], .045, line=0); tube(MERAH2, o, [(0, -.19, 0), (math.sin(m) * .5, -.19, math.cos(m) * .5)], .03, line=0); ball(EMAS, o, (0, -.2, 0), .06, line=0)
     box(KAYU2, p, (4.0, 1.0, 1.1), (2.6, .7, 2.2), r=.05); [box(KAYU, p, (4.0 + e * .62, .63, 1.0), (1.1, .06, 1.7), r=.04, line=.02) for e in (-1, 1)]; [ball(EMAS, p, (4.0 + e * .15, .56, 1.1), .05, line=0) for e in (-1, 1)]
     for i, c in enumerate((BIRU, KRIM, MERAH)): lathe(c, p, [(0, 2.25), (.2, 2.25), (.3, 2.5), (.3, 2.55), (0, 2.5)], loc=(3.2 + i * .75, .9, 0), sy=1)
     box(PUTIH, p, (4.0, 1.3, 3.7), (1.5, .08, 1.15), r=.03); box('#bfe3f5', p, (4.0, 1.24, 3.7), (1.25, .03, .9), r=.02, line=0); ball('#fffcf7', p, (3.75, 1.2, 3.6), (.2, .03, .18), line=.012); ball('#cf9870', p, (4.2, 1.2, 3.6), (.2, .03, .18), line=.012); [ball('#3a2530', p, (3.75 + e * .15, 1.19, 3.76), (.06, .03, .06), line=0) for e in (-1, 1)]; [ball('#cf9870', p, (4.2 + e * .15, 1.19, 3.76), (.06, .03, .06), line=.01) for e in (-1, 1)]
+def s_makan_kecil(p):  # rumah kecil di tepi sungai: dinding papan, satu jendela, dan rak sederhana
+    ruang(p, '#dcc7a0', '#a98a5c', '#8a6a48', '#8f7048'); [box('#cbb48b', p, (x, 1.44, 4), (.05, .05, 8), r=.01, line=0) for x in [-8 + i * 1.15 for i in range(15)]]
+    jendela_besar(p, -3.7, 3.5, 2.1, 2.0, '#33406e', '#5aa862', KAYU); ball('#fff0b8', p, (-3.3, 1.2, 4.0), (.22, .03, .22), line=0); [box('#6fb3d8', p, (-3.9 + i * .5, 1.22, 2.72 + (i % 2) * .08), (.42, .02, .05), r=.01, line=0) for i in range(3)]
+    box(KAYU2, p, (3.6, 1.2, 3.1), (2.5, .5, .14), r=.03); [lathe(c, p, [(0, 3.17), (.18, 3.17), (.28, 3.4), (.28, 3.45), (0, 3.4)], loc=(3.1 + i * .95, 1.0, 0), sy=1) for i, c in enumerate((BIRU, BIRU))]
+    box(PUTIH, p, (3.6, 1.3, 4.5), (1.3, .08, 1.0), r=.03); box('#bfe3f5', p, (3.6, 1.24, 4.5), (1.08, .03, .78), r=.02, line=0); ball('#fffcf7', p, (3.4, 1.2, 4.42), (.17, .03, .15), line=.012); ball('#cf9870', p, (3.78, 1.2, 4.42), (.17, .03, .15), line=.012)
+    tube(KAYU3, p, [(.3, 1.0, 7.6), (.3, 1.0, 6.1)], .03); lathe(KUNING, p, [(.12, 6.2), (.5, 5.7), (.48, 5.66), (.1, 6.14)], loc=(.3, 1.0, 0), sy=1)
 def air(p, z, c=AIR, c2=AIR2, y=0, d=6):
     box(c, p, (0, y, z - .5), (30, d, 1), r=.01, line=0)
     for i in range(22): box(c2, p, (-10 + (i * 3.7) % 20, y - d / 2 + .25 + (i * .83) % (d - .6), z + .005), (.5 + (i % 4) * .3, .05, .02), r=.008, line=0)
@@ -199,11 +206,11 @@ def s_bendungan(p):
     for x in (-3.3, 0, 3.3): box('#8b91a8', p, (x, 4.2, 3.4), (1.7, .3, 2.6), r=.05); box(AIR2, p, (x, 4.05, 1.9), (1.35, .2, 3.9), r=.05, line=.02); [box(PUTIH, p, (x + d, 3.92, 1.7 + d), (.1, .05, 2.6), r=.03, line=0) for d in (-.4, 0, .38)]; box('#5b6178', p, (x, 4.0, 4.25), (1.4, .2, .9), r=.04)
     tube('#3b1f3f', p, [(4.7, 4.25, 5.0), (4.9, 4.25, 4.3), (4.6, 4.25, 3.7), (4.95, 4.25, 3.0), (4.75, 4.25, 2.3)], .035, line=0); tube('#3b1f3f', p, [(4.9, 4.25, 4.3), (5.3, 4.25, 4.0)], .025, line=0)
     air(p, .0, y=2.2, d=3.6); box(TANAH, p, (0, -1.6, -.4), (30, 4, 1), r=.03, line=0); [box(KAYU, p, (-7 + i * 1.55, .25, .5), (.14, .14, 1.0), r=.03, line=.02) for i in range(10)]; box(KAYU, p, (0, .25, .85), (16, .1, .14), r=.03, line=.02)
-def s_kamar(p):
-    ruang(p, '#c9d8ec', '#8ba3c9', '#8a6a5a', '#6f88b0'); jendela_besar(p, -3.6, 3.6, 2.4, 2.5, '#33406e', '#5b78b8'); ball('#fff0b8', p, (-3.2, 1.2, 4.2), (.24, .03, .24), line=0)
+def s_kamar(p, terang=False):
+    ruang(p, '#c9d8ec', '#8ba3c9', '#8a6a5a', '#6f88b0'); jendela_besar(p, -3.6, 3.6, 2.4, 2.5, '#bfe3f5' if terang else '#33406e', '#5b78b8'); terang or ball('#fff0b8', p, (-3.2, 1.2, 4.2), (.24, .03, .24), line=0)
     di(G.lampu_meja, p, 3.9, .8, 1.2); box(KAYU2, p, (.3, 1.15, 1.9), (4.4, .25, 3.0), r=.2); box(KAYU, p, (.3, 1.0, 1.95), (3.9, .1, 2.5), r=.15, line=.02); box(PUTIH, p, (.3, .75, 2.0), (2.6, .4, 1.3), r=.2)
-def s_rs(p):
-    ruang(p, '#d5ece4', '#a5d2c6', '#b9c4cc', '#7fb8a8'); jendela_besar(p, -3.9, 3.7, 2.2, 2.3, '#33406e', '#eef7f4'); ball('#fff0b8', p, (-3.5, 1.2, 4.2), (.22, .03, .22), line=0)
+def s_rs(p, terang=False):
+    ruang(p, '#d5ece4', '#a5d2c6', '#b9c4cc', '#7fb8a8'); jendela_besar(p, -3.9, 3.7, 2.2, 2.3, '#bfe3f5' if terang else '#33406e', '#eef7f4'); terang or ball('#fff0b8', p, (-3.5, 1.2, 4.2), (.22, .03, .22), line=0)
     box(PUTIH, p, (.3, 1.36, 4.9), (1.5, .1, 1.5), r=.12); box(MERAH, p, (.3, 1.28, 4.9), (.95, .05, .3), r=.04, line=0); box(MERAH, p, (.3, 1.28, 4.9), (.3, .05, .95), r=.04, line=0)
     box(PUTIH, p, (4.1, 1.0, 1.9), (2.3, .7, 3.8), r=.06); box('#bfe6f7', p, (4.1, .63, 2.6), (1.9, .05, 1.9), r=.03, line=.02)
     for k in range(2):
@@ -272,7 +279,7 @@ def surat(p): box(KRIM, p, (0, 0, .9), (1.5, .05, 1.7), r=.02, rot=(0, .06, 0));
 
 L = (14.22, 8.0)
 TEMPAT.clear(); TEMPAT.update({
-    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5), ('cg-sungai', cg_sungai, 1.9), ('cg-genggam', cg_genggam, 1.0), ('cg-payung', cg_payung, 1.3), ('cg-peluk', cg_peluk, 1.2), ('cg-meja', cg_meja(True), 1.0), ('cg-meja-tirta', cg_meja(False), 1.0))},
+    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('kerja-malam', lambda p: s_kerja(p, True), 1.3), ('makan-kecil', s_makan_kecil, 1.3), ('kamar-terang', lambda p: s_kamar(p, True), 1.3), ('rs-terang', lambda p: s_rs(p, True), 1.3), *((f'makan-{n}', (lambda j: lambda p: s_makan(p, j))(j), 1.3) for n, j in (('2130', 9.5), ('2200', 10.0), ('2230', 10.5), ('2315', 11.25))), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5), ('cg-sungai', cg_sungai, 1.9), ('cg-genggam', cg_genggam, 1.0), ('cg-payung', cg_payung, 1.3), ('cg-peluk', cg_peluk, 1.2), ('cg-peluk-kecil', lambda p: cg_peluk(p, kecil=True), 1.2), ('cg-peluk-2200', lambda p: cg_peluk(p, 10.0), 1.2), ('cg-meja', cg_meja(True), 1.0), ('cg-meja-tirta', cg_meja(False), 1.0))},
     'f-meja': (meja_makan(ADA, ADA), 8.0, 2.7, 0, 160, 9), 'f-meja-dingin': (meja_makan(KOSONG, DINGIN), 8.0, 2.7, 0, 160, 9), 'f-kerja': (meja_walikota, 7.4, 2.5, 0, 160, 9), 'f-ranjang': (ranjang, 4.8, 1.9, .1, 200, 9), 'f-ranjang-rs': (ranjang_rs, 4.8, 1.9, .1, 200, 9), 'f-kaca': (kaca, 11.4, 5.7, 0, 130, 3),
     'f-gerobak': (G.gerobak, 5.4, 4.6, .3, 160, 11),
     'b-buku': (buku, 1.7, 1.9, 0, 220, 0), 'b-lukisan': (lukisan, 2.6, 1.95, 0, 220, 0), 'b-serum': (serum, 1.0, 1.35, .08, 260, 8), 'b-kertas': (kertas, 2.0, 1.3, 0, 220, 0), 'b-surat': (surat, 1.8, 1.9, 0, 220, 0), 'b-mangkuk': (lambda p: mangkuk(p, -.1), 1.9, 1.5, .08, 220, 16), 'b-mangkuk-dingin': (lambda p: mangkuk(p, -.1, uap=False), 1.9, 1.5, .08, 220, 16), 'b-gembok': (i_gembok, 1.2, 1.35, .08, 110, 8), 'b-koin': (koin, 1.15, 1.15, .06, 110, 11), 'b-piala': (i_piala, 1.6, 1.5, .08, 110, 8), 'b-hati': (lambda p: plate(MERAH, p, H.HEART(.55), .05, (0, 0, .7), line=0), 1.6, 1.5, 0, 110, 0),

@@ -162,6 +162,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
   :root { --panel: 132px; } .memilih { --panel: 66px; } .memilih #isi { padding: 8px 20px; } #isi { padding: 22px 24px 26px; } #teks { font-size: calc(18px * var(--huruf)); line-height: 1.32; } #siapa { font-size: 16px; top: -20px; padding: 3px 14px 1px; } #lanjut { bottom: 5px; }
   #pilihan { padding: 55px 14px 10px; gap: 5px; } .opsi { padding: 6px 14px 5px; } .opsi b { font-size: 17px; } .opsi span { font-size: 15px; line-height: 1.2; margin-top: 0; } #judul main { gap: 8px; } #judul p { font-size: 17px; }
 }
+#pilihan.rapat { gap: 5px; padding-bottom: 8px; } .rapat .opsi { padding: 5px 12px 4px; box-shadow: 0 2px 0 var(--tinta); } .rapat .opsi b { font-size: calc(16px * var(--huruf)); line-height: 1.16; } .rapat .opsi span { font-size: calc(14px * var(--huruf)); line-height: 1.18; margin-top: 1px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .ukur i { animation-duration: 2.6s !important; } }
 </style>
 </head>
@@ -183,10 +184,10 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = '5d6f0b929b';
+const VERSI = 'd71959fc43';
 // Jika versi di server lebih baru daripada halaman yang tersimpan di ponsel, muat ulang sebelum permainan dimulai.
 if (location.protocol !== 'file:') fetch('index.html?cek=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/const VERSI = '(\w+)'/) || [])[1]; if (!v || v === VERSI) return; const u = new URL(location.href); if (u.searchParams.get('v') === v) return; u.searchParams.set('v', v); location.replace(u); }).catch(() => {});
 </script>
-<script src="mesin.js?v=5d6f0b929b"></script><script src="naskah.js?v=5d6f0b929b"></script><script src="suara.js?v=5d6f0b929b"></script><script src="game.js?v=5d6f0b929b"></script>
+<script src="mesin.js?v=d71959fc43"></script><script src="naskah.js?v=d71959fc43"></script><script src="suara.js?v=d71959fc43"></script><script src="game.js?v=d71959fc43"></script>
 </body>
 </html>
