@@ -52,6 +52,7 @@ ORANG = {
     'kiki-besar': G.W_('kelinci', '#fbe6d2', '#6fa58c', ['bunga', 'kemeja'], MERAH),
     'kiki': G.W_('kelinci', '#fbe6d2', '#ffd042', ['bunga'], MERAH),
 }
+MENANGIS = ('walikota', 'bubu-rumah', 'bubu-hitam', 'bubu-tahanan', 'kiki-besar', 'sekar')
 def tokoh(n):
     sc = H.stage(); q = ORANG[n]
     if isinstance(q, tuple): H.fit_now = q[1]; P = H.build(*q)
@@ -60,14 +61,16 @@ def tokoh(n):
     for e in (-1, 1): tube('#35201f', a, [on_head(e * .4, .1, .02), on_head(e * .29, .155, .025), on_head(e * .18, .185, .02)], .022, line=0)
     m = P['tidur'] = empty('tidur', P['head'])  # kelopak mata yang terpejam
     for e in (-1, 1): o = empty('mt', m, on_head(e * .29, -.03, .02)); o.rotation_euler = face_rot(e * .29, -.03); tube('#35201f', o, [(-.085, 0, .025), (-.045, -.008, -.02), (0, -.01, -.035), (.045, -.008, -.02), (.085, 0, .025)], .019, line=0)
+    tg = P['tangis'] = empty('tangis', P['head'])  # air mata
+    for e in (-1, 1): [ball('#8fd0f5', tg, on_head(e * x, z, .03), (u, .03, u * 1.35), line=.012) for x, z, u in ((.31, -.15, .045), (.36, -.27, .055))]
     def tidur(ya):
         for e in m.children: H.show(e, ya)
         if ya: [H.show(P['eye' + k], False) for k in 'LR']
     r = sc.render; r.resolution_x, r.resolution_y = 1000, 1100; sc.camera.data.ortho_scale = 3.2; sc.camera.location.z += .16
-    if n in MASSA: H.pose(P, 'idle', .2, 176); H.show(P['alis'], False); tidur(False); r.filepath = os.path.join(OUT, f'{n}-belakang.png'); bpy.ops.render.render(write_still=True); return
-    for nama, anim, ph in (('diam', 'idle', .2), ('kedip', 'idle', .62), ('senang', 'hug', .3), ('sedih', 'idle', .2), ('pejam', 'idle', .62)):
-        H.pose(P, anim, ph, 4 if nama == 'senang' else 8); H.show(P['alis'], nama in ('sedih', 'pejam')); tidur(nama == 'pejam')
-        if nama in ('sedih', 'pejam'): P['head'].rotation_euler[0] = .16
+    if n in MASSA: H.pose(P, 'idle', .2, 176); H.show(P['alis'], False); tidur(False); H.show(P['tangis'], False); r.filepath = os.path.join(OUT, f'{n}-belakang.png'); bpy.ops.render.render(write_still=True); return
+    for nama, anim, ph in (('diam', 'idle', .2), ('kedip', 'idle', .62), ('senang', 'hug', .3), ('sedih', 'idle', .2), ('pejam', 'idle', .62)) + ((('tangis', 'idle', .62),) if n in MENANGIS else ()):
+        H.pose(P, anim, ph, 4 if nama == 'senang' else 8); H.show(P['alis'], nama in ('sedih', 'pejam', 'tangis')); tidur(nama in ('pejam', 'tangis')); [H.show(P['tangis'], nama == 'tangis')]
+        if nama in ('sedih', 'pejam', 'tangis'): P['head'].rotation_euler[0] = .16
         r.filepath = os.path.join(OUT, f'{n}-{nama}.png'); bpy.ops.render.render(write_still=True)
 
 # ================= tempat =================
@@ -81,6 +84,32 @@ def jendela_besar(p, x, z, w, h, langit, gorden=None, bingkai=PUTIH):
         for s in (-1, 1):
             for i in range(3): box(gorden, p, (x + s * (w / 2 + .32 - i * .22), 1.1 - i * .03, z - .12), (.26, .14, h + .7), r=.08, line=.02)
         box(gorden, p, (x, 1.0, z + h / 2 + .28), (w + 1.2, .2, .4), r=.08)
+# ================= adegan khusus: tokoh digambar langsung di dalam tempatnya =================
+def orang(p, n, x, y, z, k, yaw, anim='idle', ph=.2, miring=0, raut=''):
+    q = ORANG[n]
+    if isinstance(q, tuple): H.fit_now = q[1]; P = H.build(*q)
+    else: H.fit_now = ''; P = A.buat(q)
+    H.pose(P, anim, ph, yaw); o = empty('orang', p, (x, y, z)); o.scale = (k,) * 3; o.rotation_euler = (0, miring, 0); P['root'].parent = o
+    if raut:
+        P['head'].rotation_euler[0] = .16
+        for e in (-1, 1):
+            tube('#35201f', P['head'], [on_head(e * .4, .1, .02), on_head(e * .29, .155, .025), on_head(e * .18, .185, .02)], .022, line=0)
+            m = empty('mt', P['head'], on_head(e * .29, -.03, .02)); m.rotation_euler = face_rot(e * .29, -.03); tube('#35201f', m, [(-.085, 0, .025), (-.045, -.008, -.02), (0, -.01, -.035), (.045, -.008, -.02), (.085, 0, .025)], .019, line=0)
+            if raut == 'tangis': [ball('#8fd0f5', P['head'], on_head(e * a, b, .03), (u, .03, u * 1.35), line=.012) for a, b, u in ((.31, -.15, .045), (.36, -.27, .055))]
+        for k2 in 'LR': H.show(P['eye' + k2], False)
+    return P
+def cg_sungai(p):  # Bubu dan Dudu duduk bersandar di tepi sungai, tampak dari belakang
+    s_kampung(p); ball('#fff0b8', p, (1.5, 9, 6.0), (.55, .1, .55), line=0)
+    orang(p, 'bubu-lama', -1.45, -2.6, .35, 1.75, 172, miring=.1); orang(p, 'dudu', 1.3, -1.9, .35, 1.75, 188, miring=-.1)
+    box(KAYU2, p, (0, -3.0, .62), (5.6, .5, .6), r=.24); [box(KAYU3, p, (x, -3.0, .2), (.4, .4, .6), r=.08) for x in (-2, 2)]
+def cg_genggam(p):  # malam terakhir: Bubu tertidur di sisi Dudu
+    s_kamar(p); orang(p, 'dudu-sakit', 1.35, .2, .55, 1.9, 4, ph=.62, miring=-.05, raut='pejam'); orang(p, 'bubu-rumah', -1.45, -.3, .3, 1.9, 14, ph=.62, miring=.15, raut='tangis')
+    o = empty('r', p, (.5, -.9, -.2)); o.scale = (1.5, 1, 1.15); ranjang(o)
+def cg_payung(p):  # pemakaman: Kiki memayungi Bubu
+    s_bukit(p); orang(p, 'bubu-hitam', -1.5, -1.0, .1, 1.7, 10, ph=.62, raut='tangis'); P = orang(p, 'kiki', 1.5, -1.3, .1, 1.3, -14, raut='pejam')
+    P['armL'].rotation_euler = (-.3, 2.5, 0)
+    tube(KAYU3, p, [(.72, -2.0, 1.2), (.25, -1.6, 5.0)], .06); u = empty('u', p, (.2, -1.5, 4.45)); u.rotation_euler = (0, -.07, 0)
+    lathe(MERAH, u, [(0, 1.35), (.9, 1.2), (1.9, .75), (2.55, .05), (2.5, 0), (1.8, .55), (0, .9)], sy=.6); [lathe(KRIM, u, [(0, .0), (.42, .02), (.3, .16), (0, .2)], loc=(x, -1.2 + abs(x) * .32, .02 + .06 * abs(x)), sy=.3, line=.02) for x in (-1.5, 0, 1.5)]; ball(EMAS, u, (0, 0, 1.45), .12, line=.02)
 def bendera(p, x, y=.8):
     lathe(EMAS, p, [(0, 0), (.3, 0), (.26, .1), (0, .14)], loc=(x, y, 0), sy=1); tube(EMAS, p, [(x, y, 0), (x, y, 4.3)], .05); ball(EMAS, p, (x, y, 4.38), .11, line=.02)
     for i, c in enumerate((HIJAU, KRIM, HIJAU)): box(c, p, (x + .22 + i * .2, y - .05 - i * .02, 3.2 - i * .1), (.24, .1, 1.9), r=.05, line=.02)
@@ -224,15 +253,16 @@ def lukisan(p):  # gambar Kiki: Bubu memayungi rumah-rumah
     ball(PUTIH, o, (.06, -.02, -.12), (.2, .02, .17), line=.014); [ball(GELAP, o, (.06 + e * .15, -.02, .03), .05, line=0) for e in (-1, 1)]; [ball(GELAP, o, (.06 + e * .07, -.045, -.1), .018, line=0) for e in (-1, 1)]; ball(MERAH, o, (.06, -.02, -.42), (.15, .02, .17), line=.014)
     tube(GELAP, o, [(.2, -.03, -.35), (.3, -.03, .35)], .016, line=0); plate(MERAH, o, [(math.cos(a) * 1.0 + .2, math.sin(a) * .4 + .3) for a in [math.pi * i / 16 for i in range(17)]], .02, (0, -.03, 0), line=.014); [box('#6fb3ee', o, (x, -.01, z), (.02, .02, .14), r=.005, line=0) for x, z in ((-1, .6), (-.7, .74), (1.02, .7), (-.95, .1), (1.05, .25))]
 def serum(p): i_obat(p)
+def kertas(p): box(KRIM, p, (0, 0, .62), (1.7, .05, 1.0), r=.02, rot=(0, -.07, 0)); [tube(GELAP, p, [(-.6 + a * .1, -.05, z + .035 * math.sin(a * 2.3 + z * 9) + .007 * a) for a in range(n)], .02, line=0) for z, n in ((.8, 12), (.58, 9))]; plate(MERAH, p, H.HEART(.1), .03, (.5, -.05, .36), line=0)
 def koin(p): ball('#d99a1e', p, (0, .05, .57), (.55, .06, .55)); ball(EMAS, p, (0, 0, .57), (.44, .06, .44), line=0); plate('#d99a1e', p, H.STAR(.22), .02, (0, -.08, .57), line=0)
 def surat(p): box(KRIM, p, (0, 0, .9), (1.5, .05, 1.7), r=.02, rot=(0, .06, 0)); [box(ABU2, p, (.02 - .02 * i, -.05, 1.5 - i * .17), (1.1 if i % 3 else .8, .02, .05), r=.005, rot=(0, .06, 0), line=0) for i in range(6)]; ball(MERAH2, p, (.4, -.06, .32), (.18, .04, .18), line=.016); tube(GELAP, p, [(-.5, -.06, .36), (-.35, -.06, .46), (-.3, -.06, .3), (-.1, -.06, .42), (.05, -.06, .34)], .016, line=0)
 
 L = (14.22, 8.0)
 TEMPAT.clear(); TEMPAT.update({
-    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5))},
+    **{f's-{n}': (f, *L, b, 120, 9) for n, f, b in (('balaikota', s_balaikota, 1.5), ('dinas', s_dinas, 1.5), ('kerja', s_kerja, 1.3), ('makan', s_makan, 1.3), ('kampung', s_kampung, 1.9), ('banjir', s_banjir, 1.5), ('bendungan', s_bendungan, 1.4), ('kamar', s_kamar, 1.3), ('rs', s_rs, 1.3), ('penjara', s_penjara, 1.3), ('longsor', s_longsor, 1.5), ('bukit', s_bukit, 1.5), ('cg-sungai', cg_sungai, 1.9), ('cg-genggam', cg_genggam, 1.0), ('cg-payung', cg_payung, 1.3))},
     'f-meja': (meja_makan(ADA, ADA), 8.0, 2.7, 0, 160, 9), 'f-meja-dingin': (meja_makan(KOSONG, DINGIN), 8.0, 2.7, 0, 160, 9), 'f-kerja': (meja_walikota, 7.4, 2.5, 0, 160, 9), 'f-ranjang': (ranjang, 4.8, 1.9, .1, 200, 9), 'f-ranjang-rs': (ranjang_rs, 4.8, 1.9, .1, 200, 9), 'f-kaca': (kaca, 11.4, 5.7, 0, 130, 3),
     'f-gerobak': (G.gerobak, 5.4, 4.6, .3, 160, 11),
-    'b-buku': (buku, 1.7, 1.9, 0, 220, 0), 'b-lukisan': (lukisan, 2.6, 1.95, 0, 220, 0), 'b-serum': (serum, 1.0, 1.35, .08, 260, 8), 'b-surat': (surat, 1.8, 1.9, 0, 220, 0), 'b-mangkuk': (lambda p: mangkuk(p, -.1), 1.9, 1.5, .08, 220, 16), 'b-mangkuk-dingin': (lambda p: mangkuk(p, -.1, uap=False), 1.9, 1.5, .08, 220, 16), 'b-gembok': (i_gembok, 1.2, 1.35, .08, 110, 8), 'b-koin': (koin, 1.15, 1.15, .06, 110, 11), 'b-piala': (i_piala, 1.6, 1.5, .08, 110, 8), 'b-hati': (lambda p: plate(MERAH, p, H.HEART(.55), .05, (0, 0, .7), line=0), 1.6, 1.5, 0, 110, 0),
+    'b-buku': (buku, 1.7, 1.9, 0, 220, 0), 'b-lukisan': (lukisan, 2.6, 1.95, 0, 220, 0), 'b-serum': (serum, 1.0, 1.35, .08, 260, 8), 'b-kertas': (kertas, 2.0, 1.3, 0, 220, 0), 'b-surat': (surat, 1.8, 1.9, 0, 220, 0), 'b-mangkuk': (lambda p: mangkuk(p, -.1), 1.9, 1.5, .08, 220, 16), 'b-mangkuk-dingin': (lambda p: mangkuk(p, -.1, uap=False), 1.9, 1.5, .08, 220, 16), 'b-gembok': (i_gembok, 1.2, 1.35, .08, 110, 8), 'b-koin': (koin, 1.15, 1.15, .06, 110, 11), 'b-piala': (i_piala, 1.6, 1.5, .08, 110, 8), 'b-hati': (lambda p: plate(MERAH, p, H.HEART(.55), .05, (0, 0, .7), line=0), 1.6, 1.5, 0, 110, 0),
 })
 if __name__ == '__main__':
     for n in MAU or list(ORANG) + list(TEMPAT): (tempat if n in TEMPAT else tokoh)(n); print('SELESAI', n, flush=True)

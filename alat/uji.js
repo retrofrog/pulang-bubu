@@ -13,7 +13,7 @@ for (const f of ['naskah.js', 'game.js', 'index.html', 'README.md']) {
 for (const f of ['naskah.js', 'index.html', 'README.md']) fs.readFileSync(path.join(akar, f), 'utf8').split('\n').forEach((b, i) => { for (const m of b.matchAll(/presiden|istana|(?<!luar )negeri|negara|gubernur|menteri|rakyat|walikota(?=[ .,?!])/gi)) salah.push(`${f}:${i + 1}: istilah "${m[0]}"`); });
 // 2. Semua cabang: setiap keadaan unik dikunjungi satu kali
 const C = baca(NASKAH), berkas = new Set(fs.readdirSync(path.join(akar, 'gambar'))), ada = n => berkas.has(n + '.webp'), kunjung = new Set(), sampai = {}, opDilihat = new Set(), terkunci = {};
-for (const { adegan: a } of Object.values(AKHIR)) for (const g of ['s-' + a.latar, 'f-' + a.depan, ...Object.values(a.tokoh).map(t => t.join('-'))]) if (!ada(g)) salah.push('Gambar hilang: ' + g);
+for (const { adegan: a } of Object.values(AKHIR)) for (const g of ['s-' + a.latar, ...(a.depan ? ['f-' + a.depan] : []), ...Object.values(a.tokoh).map(t => t.join('-'))]) if (!ada(g)) salah.push('Gambar hilang: ' + g);
 // setiap angka harus memengaruhi cerita, bukan hanya dicatat
 const dibaca = C.op.flatMap(o => [o.syarat || '', ...(o.opsi || []).flatMap(x => [x.tampil || '', x.syarat || ''])]).join(' ');
 for (const k in AWAL) if (!new RegExp(`\\b${k}\\b`).test(dibaca)) salah.push('Pilihan tanpa akibat: ' + k);

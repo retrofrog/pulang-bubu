@@ -1,7 +1,7 @@
 /* Tampilan, simpanan, dan tombol. Aturan cerita ada di mesin.js, dan semua teks cerita ada di naskah.js. */
 const $ = s => document.querySelector(s), C = baca(NASKAH), G = n => `gambar/${n}.webp?v=${VERSI}`;  // VERSI diisi oleh alat/versi.js
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
-const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'penjara']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
+const KUNCI = 'pulang-bubu', DALAM = new Set(['kerja', 'makan', 'kamar', 'rs', 'penjara', 'cg-genggam']), LETAK = { kiri: 26, tengah: 50, kanan: 74 };
 const TOKOH = { Bubu: /^(walikota|bubu)/, Dudu: /^dudu/, Sekar: /^sekar/, Kiki: /^kiki/, 'Dokter Laras': /^dokter/, 'Pak Tirta': /^kakek/, 'Pak Gembul': /^keuangan/, 'Pak Senin': /^senin/ };
 // lebar dan jarak bawah benda depan, dihitung terhadap tinggi tokoh
 const DEPAN = { meja: [2.5, -.3], 'meja-dingin': [2.5, -.3], kerja: [2.35, -.22], ranjang: [1.5, -.21], 'ranjang-rs': [1.5, -.21], kaca: [3.56, -.24], gerobak: [1.9, -.34], massa: [3.3, -.52] };
@@ -10,8 +10,8 @@ const KECIL = { kiki: .8 };  // Kiki masih anak-anak
 const posisi = (a, k) => a.latar === 'bukit' ? 80 : a.depan === 'gerobak' ? 50 + (LETAK[k] - 50) * .5 : LETAK[k];
 /* Gambar adegan dalam bingkai, untuk layar akhir dan daftar akhir cerita */
 function bingkai(a) {
-  const d = DEPAN[a.depan], t = 78, w = a.depan === 'massa' ? 195 : d[0] * t;
-  return `<div class="bingkai ${a.waktu}"><div class="langit"></div><div class="latar" style="background-image:url(${G('s-' + a.latar)})"></div><div class="rona"></div>${Object.entries(a.tokoh).map(([k, [n, r]]) => `<img alt="" style="height:${t}cqh;bottom:-4cqh;left:${50 + (posisi(a, k) - 50) * .92}%" src="${G(n + '-' + r)}">`).join('')}<img alt="" style="width:${w}cqh;bottom:${d[1] * t}cqh;left:50%" src="${G('f-' + a.depan)}"></div>`;
+  const d = DEPAN[a.depan] || [0, 0], t = 78, w = a.depan === 'massa' ? 195 : d[0] * t;
+  return `<div class="bingkai ${a.waktu}"><div class="langit"></div><div class="latar" style="background-image:url(${G('s-' + a.latar)})"></div><div class="rona"></div>${Object.entries(a.tokoh).map(([k, [n, r]]) => `<img alt="" style="height:${t}cqh;bottom:-4cqh;left:${50 + (posisi(a, k) - 50) * .92}%" src="${G(n + '-' + r)}">`).join('')}${a.depan ? `<img alt="" style="width:${w}cqh;bottom:${d[1] * t}cqh;left:50%" src="${G('f-' + a.depan)}">` : ''}</div>`;
 }
 
 // ---------- simpanan ----------
@@ -39,6 +39,8 @@ function rintik() {
   for (const t of tetes) { ctx.moveTo(t[0], t[1]); ctx.lineTo(t[0] - 5 * t[2], t[1] + 20 * t[2]); t[0] -= 3.4 * t[2]; t[1] += 14 * t[2]; if (t[1] > c.height) { t[1] = -20; t[0] = Math.random() * (c.width + 80); } } ctx.stroke();
 }
 rintik();
+/* Menunggu gambar adegan berikutnya siap, paling lama 2,5 detik, supaya tidak muncul sepotong-sepotong di internet lambat */
+const siapkan = a => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all([a.latar && 's-' + a.latar, a.depan && 'f-' + a.depan, ...Object.values(a.tokoh || {}).map(t => t.join('-'))].filter(Boolean).map(n => { const g = new Image(); g.src = G(n); return g.decode().catch(() => { }); }))]);
 function gambarPanggung(a, pudar) {
   const nomor = ++giliran, pasang = () => {
     P.classList.remove('ganti'); depanKini = a.depan;
@@ -48,7 +50,7 @@ function gambarPanggung(a, pudar) {
     $('#tokoh').innerHTML = Object.entries(a.tokoh || {}).map(([k, [n, r]]) => `<img alt="" data-n="${n}" data-r="${r}" style="--k:${KECIL[n] || 1};left:${posisi(a, k)}%" src="${G(n + '-' + r)}">`).join('');
     $('#depan').innerHTML = a.depan ? `<img alt="" src="${G('f-' + a.depan)}">` : ''; benda(a.benda); ukuran();
   };
-  if (pudar) { terkunci = true; P.classList.add('ganti'); setTimeout(() => { if (nomor !== giliran) return; pasang(); terkunci = false; }, 330); } else { terkunci = false; pasang(); }
+  if (pudar) { terkunci = true; P.classList.add('ganti'); setTimeout(async () => { await siapkan(a); if (nomor !== giliran) return; terkunci = false; if (M) pasang(); }, 330); } else { terkunci = false; pasang(); }
 }
 const benda = n => { $('#tempat-benda').innerHTML = n ? `<img id="benda" alt="" src="${G('b-' + n)}">` : ''; P.classList.toggle('berbenda', !!n); };
 setInterval(() => { for (const g of document.querySelectorAll('#tokoh img[data-r=diam]')) if (Math.random() < .55) { g.src = G(g.dataset.n + '-kedip'); setTimeout(() => { if (g.dataset.r === 'diam') g.src = G(g.dataset.n + '-diam'); }, 130); } }, 2600);
@@ -184,4 +186,4 @@ addEventListener('pointerdown', () => Suara.mulai(), { once: true });
 $('#jendela').addEventListener('close', () => { if (M && siap && S.atur.otomatis) $('#teks').selesai(); });
 terapkan(); judul();
 // muat gambar lebih awal supaya pergantian adegan tidak berkedip
-addEventListener('load', () => { const n = new Set(); for (const o of C.op) { if (o.t === 'latar') n.add('s-' + o.a.split(' ')[0]); if (o.t === 'depan' && o.a !== '-') n.add('f-' + o.a); if (o.t === 'benda' && o.a !== '-') n.add('b-' + o.a); if (o.t === 'tokoh') for (const m of o.a.matchAll(/=(\S+):/g)) for (const r of ['diam', 'kedip', 'senang', 'sedih', 'pejam']) n.add(m[1] + '-' + r); } const a = [...n]; (function muat() { const x = a.shift(); if (x) { const g = new Image(); g.onload = g.onerror = muat; g.src = G(x); } })(); });
+addEventListener('load', () => { const n = new Set(); for (const o of C.op) { if (o.t === 'latar') n.add('s-' + o.a.split(' ')[0]); if (o.t === 'depan' && o.a !== '-') n.add('f-' + o.a); if (o.t === 'benda' && o.a !== '-') n.add('b-' + o.a); if (o.t === 'tokoh') for (const m of o.a.matchAll(/=(\S+):/g)) for (const r of ['diam', 'kedip', 'senang', 'sedih', 'pejam']) n.add(m[1] + '-' + r); } const a = [...n], ambil = () => { const x = a.shift(); if (x) { const g = new Image(); g.onload = g.onerror = ambil; g.src = G(x); } }; for (let i = 0; i < 6; i++) ambil(); });

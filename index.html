@@ -175,10 +175,10 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = 'de1d7e5691';
+const VERSI = '10b45a06d7';
 // Jika versi di server lebih baru daripada halaman yang tersimpan di ponsel, muat ulang sebelum permainan dimulai.
 if (location.protocol !== 'file:') fetch('index.html?cek=' + Date.now(), { cache: 'no-store' }).then(r => r.ok ? r.text() : '').then(t => { const v = (t.match(/const VERSI = '(\w+)'/) || [])[1]; if (!v || v === VERSI) return; const u = new URL(location.href); if (u.searchParams.get('v') === v) return; u.searchParams.set('v', v); location.replace(u); }).catch(() => {});
 </script>
-<script src="mesin.js?v=de1d7e5691"></script><script src="naskah.js?v=de1d7e5691"></script><script src="suara.js?v=de1d7e5691"></script><script src="game.js?v=de1d7e5691"></script>
+<script src="mesin.js?v=10b45a06d7"></script><script src="naskah.js?v=10b45a06d7"></script><script src="suara.js?v=10b45a06d7"></script><script src="game.js?v=10b45a06d7"></script>
 </body>
 </html>
