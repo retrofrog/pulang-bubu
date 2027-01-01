@@ -22,7 +22,9 @@ function bingkai(a) {
 const KOSONG = { akhir: {}, bab: {}, baca: {}, atur: { musik: .6, efek: .7, cepat: 2, huruf: 1, otomatis: false } };
 let S = KOSONG; try { S = { ...KOSONG, ...JSON.parse((localStorage.getItem(KUNCI) || localStorage.getItem('presiden-bubu') || '{}').replaceAll('"rakyat":', '"warga":'))  /* nama lama game ini */ }; S.atur = { ...KOSONG.atur, ...S.atur }; } catch { }
 let tersimpan = true;
-const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); tersimpan = true; } catch { tersimpan = false; } };
+// Tab lain mungkin sudah menemukan ending atau bab baru, jadi keduanya digabungkan sebelum simpanan ditulis
+const gabung = () => { const t = JSON.parse(localStorage.getItem(KUNCI) || '{}'); for (const id in t.akhir) if (!S.akhir[id] && sahAkhir(id, t.akhir[id])) S.akhir[id] = t.akhir[id]; for (const id in t.bab) if (id in C.label) S.bab[id] ||= t.bab[id]; };
+const simpan = () => { try { gabung(); } catch { } try { localStorage.setItem(KUNCI, JSON.stringify(S)); tersimpan = true; } catch { tersimpan = false; } };
 const SIDIK = C.op.length + ':' + NASKAH.length;  // simpanan dari naskah versi lain tidak dapat dilanjutkan di tengah bab
 if (S.sidik !== SIDIK) { if (S.main) { const id = S.main.bab.startsWith('bab5') ? 'bab4' : S.main.bab, b = S.bab[id]; S.main = b && id in C.label ? { p: C.label[id], v: { ...AWAL, ...b }, a: {}, bab: id, riwayat: [] } : null; } S.baca = {}; } S.sidik = SIDIK;  // nomor baris berubah, jadi tanda sudah dibaca ikut dikosongkan
 
@@ -126,7 +128,7 @@ function tampilPilihan(o) {
   if (K.scrollHeight > K.clientHeight) K.classList.add('rapat');  // supaya semua pilihan terlihat tanpa digulir
 }
 function layarBab(o) {
-  clearInterval(ketik); const b = $('#bab'); b.hidden = false; b.querySelector('b').textContent = o.bab; b.querySelector('h2').textContent = o.judul; b.querySelector('p').textContent = o.waktu; Suara.main('bab'); let sudah = false;
+  clearInterval(ketik); const b = $('#bab'); b.hidden = false; b.querySelector('b').textContent = o.bab; b.querySelector('h2').textContent = o.judul; b.querySelector('p').textContent = o.waktu; $('#suara-teks').textContent = `${o.bab}. ${o.judul}. ${o.waktu}.`; Suara.main('bab'); let sudah = false;
   const tutup = () => { if (sudah) return; sudah = true; clearTimeout(w); M.p++; b.hidden = true; b.onclick = null; jalan(); }, w = setTimeout(tutup, 3200); b.onclick = tutup; layarBab.tutup = tutup; layarBab.batal = () => { sudah = true; clearTimeout(w); b.hidden = true; };
 }
 const buka = id => { for (const x of ['main', 'judul', 'tamat']) $('#' + x).hidden = x !== id; };
@@ -134,13 +136,14 @@ function mulai(m) { sudahMulai = true; layarBab.batal?.(); Suara.mulai(); M = m;
 const baru = () => mulai({ p: 0, v: { ...AWAL }, a: {}, bab: 'prolog', riwayat: [] });
 const keBab = id => mulai({ p: C.label[id], v: { ...AWAL, ...S.bab[id] }, a: {}, bab: id, riwayat: [] });
 /* Akhir cerita dapat dibaca ulang jika pilihan terakhirnya masih menuju akhir yang sama dalam naskah ini */
-const dapatDibaca = id => {
-  const k = S.akhir[id]; if (!(k?.ke in C.label)) return false;
+const dapatDibaca = (id, k = S.akhir[id]) => {
+  if (!(k?.ke in C.label)) return false;
   const v = { ...AWAL, ...k.v };
   for (let p = C.label[k.ke]; ; p++) { p = maju(C, p, v, () => { }); const o = C.op[p]; if (o.t === 'tamat') return o.a === id; if (o.t === 'pilih') return false; }
 };
 // Akhir dari naskah lama dibuang. Akhir sejati yang dahulu ditemukan lewat jalan yang lebih mudah harus ditemukan lagi.
-for (const id in S.akhir) if (!(id in AKHIR) || AKHIR[id].bahagia && !dapatDibaca(id)) delete S.akhir[id];
+const sahAkhir = (id, k) => id in AKHIR && (!AKHIR[id].bahagia || dapatDibaca(id, k));
+for (const id in S.akhir) if (!sahAkhir(id, S.akhir[id])) delete S.akhir[id];
 if (S.suasana === 'bahagia' && !Object.keys(S.akhir).some(id => AKHIR[id].bahagia)) S.suasana = Object.keys(S.akhir).length ? 'sedih' : '';
 const bacaAkhir = id => { const k = structuredClone(S.akhir[id]); mulai({ p: C.label[k.ke], v: { ...AWAL, ...k.v }, a: k.a, bab: k.bab, riwayat: [], ulang: true }); };
 const BAB = C.op.filter(o => o.t === 'bab');
@@ -156,7 +159,7 @@ function tamat(id) {
   $('#k-ulang').onclick = () => keBab(babAkhir.startsWith('bab5') ? 'bab4' : babAkhir); $('#k-galeri').onclick = galeri; $('#k-judul').onclick = judul; $('#tamat h2').focus({ preventScroll: true }); $('#tamat').scrollTop = 0;
 }
 function judul() {
-  sudahMulai = false; if (pakaiVersiBaru()) return;  // pembaruan yang menunggu selama cerita berjalan
+  sudahMulai = false; $('#pilihan').hidden = true; if (versiBaru) { terakhirCek = 0; cekVersi(); }  // pembaruan yang menunggu dipakai hanya jika server dapat dihubungi
   layarBab.batal?.(); clearInterval(ketik); clearTimeout(tunggu); M = null; buka('judul'); Suara.hujan(false); Suara.musik('hangat'); const ada = !!S.main, n = Object.keys(S.akhir).length, lengang = S.suasana === 'sedih';  // meja judul mengikuti akhir cerita yang terakhir ditemukan
   $('#judul').style.backgroundImage = `url(${G('s-makan')})`;
   $('#judul .tokoh').innerHTML = `<img alt="" style="height:86%;left:30%;bottom:8%" src="${G(lengang ? 'bubu-hitam-diam' : 'walikota-senang')}">${lengang ? '' : `<img alt="" style="height:86%;left:68%;bottom:8%" src="${G('dudu-rumah-senang')}">`}<img alt="" style="width:118%;left:50%;bottom:-20%" src="${G(lengang ? 'f-meja-dingin' : 'f-meja')}">`;
@@ -170,11 +173,11 @@ function jendela(nama, isi) { Suara.mulai(); const d = $('#jendela'); d.querySel
 const tutup = () => $('#jendela').close(); $('#tutup').onclick = tutup; $('#jendela').onclick = e => { if (e.target === $('#jendela')) tutup(); };
 function galeri() {
   const n = Object.keys(S.akhir).length;
-  jendela('Daftar Ending', `<p>${n ? 'Petunjuk pada kartu yang masih terkunci membantumu menemukan ending lainnya.' : 'Cerita ini memiliki tujuh ending dan satu True Ending. Pilihanmu menentukan ending yang kamu temukan.'}</p><div class="galeri">${Object.entries(AKHIR).map(([id, a], i) => S.akhir[id] ? `<div class="kartu${a.bahagia ? ' bahagia' : ''}">${bingkai(a.adegan)}<span>${sebutan(id)}</span><b>${esc(a.nama)}</b>${dapatDibaca(id) ? `<button class="bulat" data-baca="${id}">Baca Lagi</button>` : '<span>Sudah ditemukan</span>'}</div>` : `<div class="kartu belum"><img alt="" src="${G('b-gembok')}"><b>${sebutan(id)}</b><span>${n ? esc(a.petunjuk) : 'Belum ditemukan'}</span></div>`).join('')}</div>`);
+  jendela('Daftar Ending', `<p>${n === Object.keys(AKHIR).length ? 'Kamu sudah menemukan semua ending.' : n ? 'Petunjuk pada kartu yang masih terkunci membantumu menemukan ending lainnya.' : 'Cerita ini memiliki tujuh ending dan satu True Ending. Pilihanmu menentukan ending yang kamu temukan.'}</p><div class="galeri">${Object.entries(AKHIR).map(([id, a], i) => S.akhir[id] ? `<div class="kartu${a.bahagia ? ' bahagia' : ''}">${bingkai(a.adegan)}<span>${sebutan(id)}</span><b>${esc(a.nama)}</b>${dapatDibaca(id) ? `<button class="bulat" data-baca="${id}">Baca Lagi</button>` : '<span>Sudah ditemukan</span>'}</div>` : `<div class="kartu belum"><img alt="" src="${G('b-gembok')}"><b>${sebutan(id)}</b><span>${n ? esc(a.petunjuk) : 'Belum ditemukan'}</span></div>`).join('')}</div>`);
   for (const b of document.querySelectorAll('[data-baca]')) b.onclick = () => { tutup(); bacaAkhir(b.dataset.baca); };
 }
 function pilihBab() {
-  const x = jendela('Pilih Bab', '<p>Setiap bab dimulai dengan keputusan dari permainanmu yang terakhir. Permainan yang sedang tersimpan akan diganti.</p>'), ada = BAB.filter(b => S.bab[b.id] && (!b.id.startsWith('bab5')));
+  const x = jendela('Pilih Bab', '<p>Setiap bab dimulai dengan keputusan yang kamu buat ketika terakhir kali mencapai bab itu. Permainan yang sedang tersimpan akan diganti.</p>'), ada = BAB.filter(b => S.bab[b.id] && (!b.id.startsWith('bab5')));
   for (const b of ada) { const t = document.createElement('button'); t.className = 'tombol'; t.textContent = `${b.bab}: ${b.judul}`; t.onclick = () => { tutup(); b.id === 'prolog' ? baru() : keBab(b.id); }; x.append(t); }
 }
 function tanyaBaru() { const x = jendela('Mulai dari Awal?', '<p>Permainan yang tersimpan akan dihapus. Ending yang sudah kamu temukan tetap tersimpan.</p><div class="baris"><button class="tombol utama">Mulai dari Awal</button><button class="tombol">Batal</button></div>'), [a, b] = x.querySelectorAll('button'); a.onclick = () => { tutup(); baru(); }; b.onclick = tutup; }
@@ -186,7 +189,10 @@ function pengaturan() {
 }
 const terapkan = () => { document.documentElement.style.setProperty('--huruf', S.atur.huruf); Suara.volume(S.atur.musik, S.atur.efek); };
 function riwayat() { const x = jendela('Riwayat', M.riwayat.map(([k, s, t]) => `<p class="${k}">${s ? `<b>${esc(s)}</b><br>` : ''}${k === 'surat' ? `<i>${esc(t)}</i>` : esc(t)}</p>`).join('')); x.id = 'riwayat'; x.scrollTop = x.scrollHeight; }
-function tokohCerita() { jendela('Tokoh', ORANG.map(([g, n, k]) => `<div class="orang"><img alt="" src="${G(g + '-diam')}"><p><b>${n}</b><br>${k}</p></div>`).join('')); }
+function tokohCerita() {  // hanya tokoh yang sudah pernah muncul, supaya ceritanya tidak bocor
+  const sampai = Math.max(0, ...Object.keys(S.bab).map(id => C.label[id] || 0)), kenal = new Set(['Bubu', 'Dudu', ...C.op.slice(0, sampai).map(o => o.siapa), ...(M?.riwayat || []).map(r => r[1])]), semua = Object.keys(S.akhir).length > 0;
+  jendela('Tokoh', ORANG.filter(([, n]) => semua || kenal.has(n)).map(([g, n, k]) => `<div class="orang"><img alt="" src="${G(g + '-diam')}"><p><b>${n}</b><br>${k}</p></div>`).join(''));
+}
 function menu() {
   const x = jendela('Menu', `<p><b>Warga</b> menunjukkan kepercayaan warga kepada Bubu. <b>Kas</b> menunjukkan uang kota. <b>Makan malam</b> menunjukkan berapa kali Bubu memilih pulang pada malam yang sulit. Ketiganya dapat mengubah jalan cerita.</p><p>${tersimpan ? 'Permainan tersimpan secara otomatis.' : 'Browser ini tidak mengizinkan penyimpanan. Kemajuanmu akan hilang setelah halaman ditutup.'}</p>`);
   for (const [t, f] of [['Lanjutkan', tutup], ['Riwayat', riwayat], ['Tokoh', tokohCerita], ['Daftar Ending', galeri], ['Pengaturan', pengaturan], ['Layar Judul', () => { tutup(); judul(); }]]) { const b = document.createElement('button'); b.className = 'tombol'; b.textContent = t; b.onclick = f; x.append(b); }
@@ -196,7 +202,7 @@ addEventListener('keydown', e => {
   if ($('#jendela').open) return; if (e.repeat && e.key === 'Enter') return e.preventDefault();  // menahan Enter tidak boleh melompati teks
   if (e.key === 'Escape' && M) return e.preventDefault(), menu();
   if (!$('#bab').hidden && [' ', 'Enter'].includes(e.key)) return e.preventDefault(), layarBab.tutup();
-  if (!$('#pilihan').hidden && /^[1-4]$/.test(e.key)) return $('#pilihan').children[e.key - 1]?.click();
+  if (M && !$('#pilihan').hidden && /^[1-4]$/.test(e.key)) return $('#pilihan').children[e.key - 1]?.click();
   if ([' ', 'Enter'].includes(e.key) && !e.repeat && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); lanjut(); }
 });
 addEventListener('click', () => Suara.mulai(), true);  // juga menghidupkan kembali suara setelah panggilan telepon

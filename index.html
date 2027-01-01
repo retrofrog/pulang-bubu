@@ -145,7 +145,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
   .memilih { --panel: 112px; } .memilih #isi { padding: 14px 20px; } #teks.panjang { font-size: calc(19px * var(--huruf)); line-height: 1.36; }
   #latar.geser { animation: geser 9s ease-in-out 1s both; } @keyframes geser { from { background-position-x: 0%; } to { background-position-x: 100%; } }
   #isi { padding: 30px 20px 42px; } #teks { font-size: calc(21px * var(--huruf)); }
-  .ukur { font-size: 16px; padding-right: 10px; height: 42px; } .ukur small { display: none; } .ukur img { height: 24px; width: 25px; } .ukur i { left: 4px; font-size: 16px; }
+  .ukur { font-size: 16px; padding-right: 10px; height: 42px; } .ukur small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } .ukur img { height: 24px; width: 25px; } .ukur i { left: 4px; font-size: 16px; }
   #atas { gap: 6px; left: 8px; right: 8px; } .bulat { padding: 0 12px; font-size: 15px; }
   #judul .gelap { background: linear-gradient(#2a183000 30%, #2a1830 42%); }
   #judul main { justify-content: flex-end; max-width: none; min-height: 100dvh; } #judul .tokoh { right: max(0px, 50vw - 25vh); width: min(100vw, 50vh); height: 37vh; bottom: auto; top: 3vh; } #judul .tokoh img { height: 74% !important; bottom: 20% !important; } #judul .tokoh img:last-child { height: auto !important; bottom: 0 !important; }
@@ -155,7 +155,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 }
 @media (max-width: 400px) { .ukur { padding: 0 8px 0 5px; gap: 4px; font-size: 15px; } .ukur img { width: 21px; } #atas { gap: 4px; left: 6px; right: 6px; } #atas .kanan { gap: 4px; } .bulat { padding: 0 9px; font-size: 14px; } }
 @media (max-width: 340px) { .ukur { padding: 0 6px 0 4px; font-size: 14px; } .ukur img { width: 18px; } #atas, #atas .kanan { gap: 3px; } .bulat { padding: 0 7px; font-size: 13px; } }
-@media (max-width: 680px) and (min-aspect-ratio: 1/1) { .ukur small { display: none; } }
+@media (max-width: 680px) and (min-aspect-ratio: 1/1) { .ukur small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 @media (max-width: 375px) and (max-aspect-ratio: 1/1) { #teks.panjang { font-size: calc(17.5px * var(--huruf)); } #judul p { font-size: 17px; } }
 @media (max-height: 720px) and (max-aspect-ratio: 1/1) { #judul .tokoh { height: 29vh; top: 1vh; } #judul .gelap { background: linear-gradient(#2a183000 24%, #2a1830 32%); } #judul main { gap: 10px; } }
 @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
@@ -163,7 +163,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
   #pilihan { padding: 55px 14px 10px; gap: 5px; } .opsi { padding: 6px 14px 5px; } .opsi b { font-size: 17px; } .opsi span { font-size: 15px; line-height: 1.2; margin-top: 0; } #judul main { gap: 8px; } #judul p { font-size: 17px; }
 }
 #pilihan.rapat { gap: 5px; padding-bottom: 8px; } .rapat .opsi { padding: 5px 12px 4px; box-shadow: 0 2px 0 var(--tinta); } .rapat .opsi b { font-size: calc(16px * var(--huruf)); line-height: 1.16; } .rapat .opsi span { font-size: calc(14px * var(--huruf)); line-height: 1.18; margin-top: 1px; }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } .ukur i { animation-duration: 2.6s !important; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } .ukur i { animation-duration: 2.6s !important; } }
 </style>
 </head>
 <body>
@@ -184,7 +184,7 @@ dialog .dalam { padding: 18px 20px 22px; overflow-y: auto; display: flex; flex-d
 <section class="layar" id="judul"><div class="tokoh"></div><div class="gelap"></div><main></main></section>
 <dialog id="jendela"><header><h2></h2><button class="bulat" id="tutup">Tutup</button></header><div class="dalam"></div></dialog>
 <script>
-const VERSI = 'f8443247c2';
+const VERSI = '014606faa5';
 // Menanyakan versi di server saat halaman dibuka dan saat pemain kembali ke tab ini.
 // Di layar judul, halaman langsung dimuat ulang. Di tengah cerita, pembaruan menunggu sampai pemain kembali ke layar judul.
 let versiBaru = '', terakhirCek = 0, sudahMulai = false;
@@ -197,6 +197,6 @@ cekVersi();
 document.addEventListener('visibilitychange', () => { if (!document.hidden) cekVersi(); });
 addEventListener('pageshow', e => { if (e.persisted) cekVersi(); });
 </script>
-<script src="mesin.js?v=f8443247c2"></script><script src="naskah.js?v=f8443247c2"></script><script src="suara.js?v=f8443247c2"></script><script src="game.js?v=f8443247c2"></script>
+<script src="mesin.js?v=014606faa5"></script><script src="naskah.js?v=014606faa5"></script><script src="suara.js?v=014606faa5"></script><script src="game.js?v=014606faa5"></script>
 </body>
 </html>
