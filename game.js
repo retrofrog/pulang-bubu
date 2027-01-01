@@ -11,15 +11,16 @@ const posisi = (a, k) => a.latar === 'bukit' ? 80 : a.depan === 'gerobak' ? 50 +
 /* Gambar adegan dalam bingkai, untuk layar akhir dan daftar akhir cerita */
 function bingkai(a) {
   const d = DEPAN[a.depan] || [0, 0], t = 78, w = a.depan === 'massa' ? 195 : d[0] * t;
-  return `<div class="bingkai ${a.waktu}"><div class="langit"></div><div class="latar" style="background-image:url(${G('s-' + a.latar)})"></div><div class="rona"></div>${Object.entries(a.tokoh).map(([k, [n, r]]) => `<img alt="" style="height:${t}cqh;bottom:-4cqh;left:${50 + (posisi(a, k) - 50) * .92}%" src="${G(n + '-' + r)}">`).join('')}${a.depan ? `<img alt="" style="width:${w}cqh;bottom:${d[1] * t}cqh;left:50%" src="${G('f-' + a.depan)}">` : ''}</div>`;
+  return `<div class="bingkai ${a.waktu}"><div class="langit"></div><div class="latar" style="background-image:url(${G('s-' + a.latar)})"></div><div class="rona"></div>${Object.entries(a.tokoh).map(([k, [n, r]]) => `<img alt="" style="height:${t}%;bottom:-4%;left:${50 + (posisi(a, k) - 50) * .92}%" src="${G(n + '-' + r)}">`).join('')}${a.depan ? `<img alt="" style="width:${w * 9 / 16}%;bottom:${d[1] * t}%;left:50%" src="${G('f-' + a.depan)}">` : ''}</div>`;
 }
 
 // ---------- simpanan ----------
 const KOSONG = { akhir: {}, bab: {}, baca: {}, atur: { musik: .6, efek: .7, cepat: 2, huruf: 1, otomatis: false } };
 let S = KOSONG; try { S = { ...KOSONG, ...JSON.parse((localStorage.getItem(KUNCI) || localStorage.getItem('presiden-bubu') || '{}').replaceAll('"rakyat":', '"warga":'))  /* nama lama game ini */ }; S.atur = { ...KOSONG.atur, ...S.atur }; } catch { }
-const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); } catch { } };
+let tersimpan = true;
+const simpan = () => { try { localStorage.setItem(KUNCI, JSON.stringify(S)); tersimpan = true; } catch { tersimpan = false; } };
 const SIDIK = C.op.length + ':' + NASKAH.length;  // simpanan dari naskah versi lain tidak dapat dilanjutkan di tengah bab
-if (S.main && S.sidik !== SIDIK) { const b = S.bab[S.main.bab]; S.main = b ? { p: C.label[S.main.bab], v: b, a: {}, bab: S.main.bab, riwayat: [] } : null; S.baca = {}; } S.sidik = SIDIK;
+if (S.sidik !== SIDIK) { if (S.main) { const b = S.bab[S.main.bab]; S.main = b ? { p: C.label[S.main.bab], v: { ...AWAL, ...b }, a: {}, bab: S.main.bab, riwayat: [] } : null; } S.baca = {}; } S.sidik = SIDIK;  // nomor baris berubah, jadi tanda sudah dibaca ikut dikosongkan
 
 let jedaPilih = 450;  // pilihan belum dapat ditekan selama waktu ini, supaya ketukan untuk melanjutkan tidak memilih
 let M = null, ketik = null, tunggu = null, siap = false, terkunci = false;
@@ -34,11 +35,11 @@ function ukuran() {
   const c = $('#hujan'); c.width = P.clientWidth; c.height = P.clientHeight; tetes = Array.from({ length: Math.round(c.width * c.height / 5200) }, () => [Math.random() * c.width, Math.random() * c.height, .6 + Math.random() * .7]);
 }
 addEventListener('resize', () => { if (M) { ukuran(); if ($('#pilihan').hidden) muat(); } });
+let hujanJalan = false;
 function rintik() {
-  requestAnimationFrame(rintik); const c = $('#hujan'); if (!c.dataset.ya) return; ctx.clearRect(0, 0, c.width, c.height); ctx.strokeStyle = '#e4edf799'; ctx.lineWidth = 2; ctx.beginPath();
+  const c = $('#hujan'); hujanJalan = !!c.dataset.ya && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (!hujanJalan) return; requestAnimationFrame(rintik); ctx.clearRect(0, 0, c.width, c.height); ctx.strokeStyle = '#e4edf799'; ctx.lineWidth = 2; ctx.beginPath();
   for (const t of tetes) { ctx.moveTo(t[0], t[1]); ctx.lineTo(t[0] - 5 * t[2], t[1] + 20 * t[2]); t[0] -= 3.4 * t[2]; t[1] += 14 * t[2]; if (t[1] > c.height) { t[1] = -20; t[0] = Math.random() * (c.width + 80); } } ctx.stroke();
 }
-rintik();
 /* Menunggu gambar adegan berikutnya siap, paling lama 2,5 detik, supaya tidak muncul sepotong-sepotong di internet lambat */
 const siapkan = a => Promise.race([new Promise(r => setTimeout(r, 2500)), Promise.all([a.latar && 's-' + a.latar, a.depan && 'f-' + a.depan, ...Object.values(a.tokoh || {}).map(t => t.join('-'))].filter(Boolean).map(n => { const g = new Image(); g.src = G(n); return g.decode().catch(() => { }); }))]);
 function gambarPanggung(a, pudar) {
@@ -46,7 +47,7 @@ function gambarPanggung(a, pudar) {
     P.classList.remove('ganti'); depanKini = a.depan;
     const w = (a.waktu || 'siang').split(' '), basah = w.includes('hujan'), luar = !DALAM.has(a.latar);
     P.className = w.join(' ') + (a.benda ? ' berbenda' : ''); $('#latar').style.backgroundImage = a.latar ? `url(${G('s-' + a.latar)})` : ''; $('#latar').style.backgroundPositionX = a.latar === 'bukit' ? '68%' : '';
-    const c = $('#hujan'); c.dataset.ya = basah && luar ? '1' : ''; if (!c.dataset.ya) ctx.clearRect(0, 0, c.width, c.height); Suara.hujan(basah);
+    const c = $('#hujan'); c.dataset.ya = basah && luar ? '1' : ''; if (!hujanJalan) rintik(); if (!c.dataset.ya) ctx.clearRect(0, 0, c.width, c.height); Suara.hujan(basah);
     $('#tokoh').innerHTML = Object.entries(a.tokoh || {}).map(([k, [n, r]]) => `<img alt="" data-n="${n}" data-r="${r}" style="--k:${KECIL[n] || 1};left:${posisi(a, k)}%" src="${G(n + '-' + r)}">`).join('');
     $('#depan').innerHTML = a.depan ? `<img alt="" src="${G('f-' + a.depan)}">` : ''; benda(a.benda); ukuran();
   };
@@ -95,7 +96,7 @@ function tampilTeks(o, pindah, hening = 0) {
   setTimeout(() => { if (M && C.op[M.p] === o) bicara(o); }, pindah ? 345 : 0); catat(o.t === 'surat' ? 'surat' : '', o.siapa, o.teks); $('#suara-teks').textContent = (o.siapa ? o.siapa + ': ' : '') + o.teks;
   $('#t-lewati').hidden = !S.baca[o.no]; S.baca[o.no] = 1;
   const laju = [18, 34, 62, 0][S.atur.cepat - 1]; clearInterval(ketik); clearTimeout(tunggu); siap = false; T.textContent = o.teks; muat();
-  const selesai = () => { clearInterval(ketik); clearTimeout(tunggu); ketik = null; T.textContent = o.teks; siap = true; $('#lanjut').className = 'ya'; if (S.atur.otomatis) tunggu = setTimeout(() => { if (M && C.op[M.p] === o) lanjut(); }, 1300 + o.teks.length * 42); };
+  const selesai = () => { clearInterval(ketik); clearTimeout(tunggu); ketik = null; T.textContent = o.teks; siap = true; $('#lanjut').className = 'ya'; if (S.atur.otomatis) tunggu = setTimeout(() => { if (M && C.op[M.p] === o && S.atur.otomatis && !document.hidden) lanjut(); }, 1300 + o.teks.length * 42); };
   T.selesai = selesai; if (!laju && !hening) return selesai();
   const t0 = performance.now() + (pindah ? 350 : 0) + hening; T.innerHTML = `<span class="sembunyi">${esc(o.teks)}</span>`;
   ketik = setInterval(() => { const n = Math.max(0, Math.floor((performance.now() - t0) / 1000 * (laju || 1e5))); if (n >= o.teks.length) return selesai(); T.innerHTML = esc(o.teks.slice(0, n)) + `<span class="sembunyi">${esc(o.teks.slice(n))}</span>`; }, 30);
@@ -112,10 +113,10 @@ function lewati() {  // maju sampai pilihan, bab baru, atau teks yang belum pern
 const memilih = ya => { if (document.body.classList.toggle('memilih', ya) !== memilih.kini) { memilih.kini = ya; ukuran(); } };
 function tampilPilihan(o) {
   clearInterval(ketik); clearTimeout(tunggu); siap = false; document.body.classList.remove('bersurat'); $('#siapa').hidden = true; const T = $('#teks'), dibuka = performance.now(); T.style.fontSize = ''; T.className = 'narasi'; T.textContent = o.teks; $('#suara-teks').textContent = o.teks; $('#lanjut').className = ''; $('#t-lewati').hidden = true;
-  const K = $('#pilihan'); K.hidden = false; K.scrollTop = 0; memilih(true); K.innerHTML = '';
+  const K = $('#pilihan'); K.hidden = false; K.scrollTop = 0; memilih(true); K.innerHTML = ''; K.setAttribute('aria-label', o.teks); K.focus({ preventScroll: true });
   TAMPAK(o, M.v).forEach((x, i) => {
     const b = document.createElement('button'), bisa = !x.syarat || benar(x.syarat, M.v); b.className = 'opsi'; b.style.animationDelay = i * .07 + 's'; b.disabled = !bisa; b.innerHTML = `<b>${esc(x.teks)}</b><span>${esc(bisa ? x.info : x.alasan)}</span>`;
-    b.onclick = () => { if (terkunci || performance.now() - dibuka < jedaPilih) return; Suara.main('pilih'); K.hidden = true; catat('pilih', '', o.teks + ' ' + x.teks); M.p = C.label[x.ke]; M.akhir = { p: M.p, v: { ...M.v }, a: structuredClone(M.a), bab: M.bab, sidik: SIDIK }; jalan(); }; K.append(b);
+    b.onclick = () => { if (terkunci || performance.now() - dibuka < jedaPilih) return; Suara.main('pilih'); K.hidden = true; catat('pilih', '', o.teks + ' ' + x.teks); M.p = C.label[x.ke]; M.akhir = { ke: x.ke, v: { ...M.v }, a: structuredClone(M.a), bab: M.bab }; memilih(false); $('#lanjut').focus({ preventScroll: true }); jalan(); }; K.append(b);
   });
 }
 function layarBab(o) {
@@ -123,21 +124,21 @@ function layarBab(o) {
   const tutup = () => { if (sudah) return; sudah = true; clearTimeout(w); M.p++; b.hidden = true; b.onclick = null; jalan(); }, w = setTimeout(tutup, 3200); b.onclick = tutup; layarBab.tutup = tutup; layarBab.batal = () => { sudah = true; clearTimeout(w); b.hidden = true; };
 }
 const buka = id => { for (const x of ['main', 'judul', 'tamat']) $('#' + x).hidden = x !== id; };
-function mulai(m) { Suara.mulai(); M = m; buka('main'); $('#pilihan').hidden = true; if (M.a.musik) Suara.musik(M.a.musik); if (M.a.latar) gambarPanggung(M.a); jalan(); }
+function mulai(m) { layarBab.batal?.(); Suara.mulai(); M = m; buka('main'); memilih(false); $('#lanjut').focus({ preventScroll: true }); $('#pilihan').hidden = true; if (M.a.musik) Suara.musik(M.a.musik); if (M.a.latar) gambarPanggung(M.a); jalan(); }
 const baru = () => mulai({ p: 0, v: { ...AWAL }, a: {}, bab: 'prolog', riwayat: [] });
 const keBab = id => mulai({ p: C.label[id], v: { ...AWAL, ...S.bab[id] }, a: {}, bab: id, riwayat: [] });
-const dapatDibaca = id => S.akhir[id]?.sidik === SIDIK;  // akhir cerita yang dapat dibaca ulang dari pilihan terakhirnya
-const bacaAkhir = id => { const k = structuredClone(S.akhir[id]); mulai({ p: k.p, v: k.v, a: k.a, bab: k.bab, riwayat: [], ulang: true }); };
+const dapatDibaca = id => S.akhir[id]?.ke in C.label;  // akhir cerita yang dapat dibaca ulang dari pilihan terakhirnya
+const bacaAkhir = id => { const k = structuredClone(S.akhir[id]); mulai({ p: C.label[k.ke], v: { ...AWAL, ...k.v }, a: k.a, bab: k.bab, riwayat: [], ulang: true }); };
 const BAB = C.op.filter(o => o.t === 'bab');
 
 // ---------- layar tamat dan judul ----------
 function tamat(id) {
   const v = M.v, A = AKHIR[id], lama = S.akhir[id], ulang = M.ulang; clearTimeout(tunggu); if (!ulang) { S.akhir[id] = M.akhir || 1; S.main = null; } simpan(); Suara.main('tamat'); Suara.hujan(false); const n = Object.keys(S.akhir).length, semua = Object.keys(AKHIR).length, babAkhir = M.bab; buka('tamat');
-  $('#tamat main').innerHTML = `<div class="label">Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai(A.adegan)}<h2>${esc(A.nama)}</h2>
+  $('#tamat main').innerHTML = `<div class="label">Akhir cerita ${Object.keys(AKHIR).indexOf(id) + 1} dari ${semua}${lama ? '' : ' (baru ditemukan)'}</div>${bingkai(A.adegan)}<h2 tabindex="-1">${esc(A.nama)}</h2>
     <p>${esc(A.sebab)}</p><p>${v.janji ? `Pada malam-malam yang paling sulit, Bubu pulang untuk makan malam ${v.janji} kali.` : 'Pada malam-malam yang paling sulit, Bubu tidak pernah sempat pulang untuk makan malam.'} ${n < semua ? `Masih ada ${semua - n} akhir cerita yang belum kamu temukan.` : 'Kamu sudah menemukan semua akhir cerita. Terima kasih sudah menemani Bubu dan Dudu.'}</p>
     <div class="jejak"><b>Keputusan yang membawamu ke sini</b><ul>${JEJAK.filter(([s]) => benar(s, v)).map(([, t]) => `<li>${esc(t)}</li>`).join('')}</ul></div>
     <div class="baris"><button class="tombol utama" id="k-ulang" ${ulang ? 'hidden' : ''}>Ulangi Bab ${babAkhir.startsWith('bab5') ? 4 : babAkhir.slice(3)}</button><button class="tombol" id="k-galeri">Akhir Cerita</button><button class="tombol" id="k-judul">Layar Judul</button></div>`;
-  $('#k-ulang').onclick = () => keBab(babAkhir.startsWith('bab5') ? 'bab4' : babAkhir); $('#k-galeri').onclick = galeri; $('#k-judul').onclick = judul; $('#tamat').scrollTop = 0;
+  $('#k-ulang').onclick = () => keBab(babAkhir.startsWith('bab5') ? 'bab4' : babAkhir); $('#k-galeri').onclick = galeri; $('#k-judul').onclick = judul; $('#tamat h2').focus({ preventScroll: true }); $('#tamat').scrollTop = 0;
 }
 function judul() {
   layarBab.batal?.(); clearInterval(ketik); clearTimeout(tunggu); M = null; buka('judul'); Suara.hujan(false); Suara.musik('hangat'); const ada = !!S.main, n = Object.keys(S.akhir).length, lengang = n > 0;
@@ -171,19 +172,21 @@ const terapkan = () => { document.documentElement.style.setProperty('--huruf', S
 function riwayat() { const x = jendela('Riwayat', M.riwayat.map(([k, s, t]) => `<p class="${k}">${s ? `<b>${esc(s)}</b><br>` : ''}${k === 'surat' ? `<i>${esc(t)}</i>` : esc(t)}</p>`).join('')); x.id = 'riwayat'; x.scrollTop = x.scrollHeight; }
 function tokohCerita() { jendela('Tokoh', ORANG.map(([g, n, k]) => `<div class="orang"><img alt="" src="${G(g + '-diam')}"><p><b>${n}</b><br>${k}</p></div>`).join('')); }
 function menu() {
-  const x = jendela('Menu', `<p><b>Warga</b> menunjukkan kepercayaan warga kepada Bubu. <b>Kas</b> menunjukkan uang kota. <b>Makan malam</b> menunjukkan berapa kali Bubu memilih pulang pada malam yang sulit. Ketiganya dapat mengubah jalan cerita.</p><p>Permainan tersimpan secara otomatis.</p>`);
+  const x = jendela('Menu', `<p><b>Warga</b> menunjukkan kepercayaan warga kepada Bubu. <b>Kas</b> menunjukkan uang kota. <b>Makan malam</b> menunjukkan berapa kali Bubu memilih pulang pada malam yang sulit. Ketiganya dapat mengubah jalan cerita.</p><p>${tersimpan ? 'Permainan tersimpan secara otomatis.' : 'Browser ini tidak mengizinkan penyimpanan. Kemajuanmu akan hilang setelah halaman ditutup.'}</p>`);
   for (const [t, f] of [['Lanjutkan', tutup], ['Riwayat', riwayat], ['Tokoh', tokohCerita], ['Akhir Cerita', galeri], ['Pengaturan', pengaturan], ['Layar Judul', () => { tutup(); judul(); }]]) { const b = document.createElement('button'); b.className = 'tombol'; b.textContent = t; b.onclick = f; x.append(b); }
 }
 $('#kotak').onclick = P.onclick = lanjut; $('#t-menu').onclick = menu; $('#t-lewati').onclick = lewati;
 addEventListener('keydown', e => {
-  if ($('#jendela').open) return;
+  if ($('#jendela').open) return; if (e.repeat && e.key === 'Enter') return e.preventDefault();  // menahan Enter tidak boleh melompati teks
   if (e.key === 'Escape' && M) return e.preventDefault(), menu();
   if (!$('#bab').hidden && [' ', 'Enter'].includes(e.key)) return e.preventDefault(), layarBab.tutup();
   if (!$('#pilihan').hidden && /^[1-4]$/.test(e.key)) return $('#pilihan').children[e.key - 1]?.click();
   if ([' ', 'Enter'].includes(e.key) && !e.repeat && document.activeElement?.tagName !== 'BUTTON') { e.preventDefault(); lanjut(); }
 });
-addEventListener('pointerdown', () => Suara.mulai(), { once: true });
-$('#jendela').addEventListener('close', () => { if (M && siap && S.atur.otomatis) $('#teks').selesai(); });
+addEventListener('click', () => Suara.mulai(), true);  // juga menghidupkan kembali suara setelah panggilan telepon
+const lanjutkanOtomatis = () => { if (M && siap && S.atur.otomatis) $('#teks').selesai(); };
+$('#jendela').addEventListener('close', () => { lanjutkanOtomatis(); if (M && !$('#main').hidden) setTimeout(() => ($('#pilihan').hidden ? $('#lanjut') : $('#pilihan')).focus({ preventScroll: true })); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lanjutkanOtomatis(); });
 terapkan(); judul();
 // muat gambar lebih awal supaya pergantian adegan tidak berkedip
 addEventListener('load', () => { const n = new Set(); for (const o of C.op) { if (o.t === 'latar') n.add('s-' + o.a.split(' ')[0]); if (o.t === 'depan' && o.a !== '-') n.add('f-' + o.a); if (o.t === 'benda' && o.a !== '-') n.add('b-' + o.a); if (o.t === 'tokoh') for (const m of o.a.matchAll(/=(\S+):/g)) for (const r of ['diam', 'kedip', 'senang', 'sedih', 'pejam']) n.add(m[1] + '-' + r); } const a = [...n], ambil = () => { const x = a.shift(); if (x) { const g = new Image(); g.onload = g.onerror = ambil; g.src = G(x); } }; for (let i = 0; i < 6; i++) ambil(); });

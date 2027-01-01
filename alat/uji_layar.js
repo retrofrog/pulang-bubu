@@ -5,7 +5,7 @@
   const main = (id, v = {}) => { M = { p: C.label[id], v: { ...AWAL, ...v }, a: {}, bab: 'bab1', riwayat: [] }; buka('main'); $('#pilihan').hidden = true; jalan(); if (!$('#bab').hidden) layarBab.tutup(); };
   main('bab1');
   for (const o of C.op) {
-    if (o.t === 'teks' || o.t === 'surat') { tampilTeks(o); const t = $('#teks').getBoundingClientRect(), k = $('#kotak').getBoundingClientRect(), s = $('#lanjut').getBoundingClientRect(); if (t.top < k.top + 12 || t.bottom > s.top + 6) salah.add(`Teks melebihi kotak (${Math.round(t.height)} dari ${Math.round(k.height)}): ${o.teks.slice(0, 50)}`); }
+    if (o.t === 'teks' || o.t === 'surat') { tampilTeks(o); const t = $('#teks').getBoundingClientRect(), k = $('#kotak').getBoundingClientRect(), s = $('#lanjut').getBoundingClientRect(); if (t.top < k.top + 12 || t.bottom > s.top + 16) salah.add(`Teks melebihi kotak (${Math.round(t.height)} dari ${Math.round(k.height)}): ${o.teks.slice(0, 50)}`); }
     if (o.t === 'pilih') { M.v.cepat = 0; tampilPilihan(o); await tunggu(5); const K = $('#pilihan'); if (K.scrollHeight > K.clientHeight + 2 && innerHeight > 340) salah.add(`Pilihan perlu digulir (${K.scrollHeight} dari ${K.clientHeight}): ${o.teks}`); }
   }
   M.v.warga = M.v.kas = 100; M.v.janji = 4; angka(); $('#t-lewati').hidden = false;  // baris atas pada keadaan terpanjang

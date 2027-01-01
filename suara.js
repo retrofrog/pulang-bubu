@@ -22,7 +22,7 @@ const Suara = (() => {
         0, 0, 0, 77, 0, 76, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 71, 0, 72, 0, 0, 0, 0, 0, 69, 0, 0, 0, 0] },
   };
   function mulai() {
-    if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+    if (ac) { if (ac.state !== 'running') ac.resume().catch(() => { }); return; }
     const K = window.AudioContext || window.webkitAudioContext; if (!K) return; ac = new K();
     const akhir = ac.createDynamicsCompressor(); akhir.threshold.value = -9; akhir.ratio.value = 8; akhir.attack.value = .004; akhir.connect(ac.destination);  // mencegah suara pecah
     musik = ac.createGain(); efek = ac.createGain(); gema = ac.createDelay(1); gema.delayTime.value = .31; const b = ac.createGain(); b.gain.value = .32;
